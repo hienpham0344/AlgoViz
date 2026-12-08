@@ -140,7 +140,9 @@ img {
 .algoviz-app-shell:has(.ide-problem-details),
 .algoviz-app-shell:has(.analyze-page) {
   height: 100vh;
+  height: 100dvh;
   max-height: 100vh;
+  max-height: 100dvh;
   overflow: hidden;
 }
 
@@ -157,9 +159,32 @@ img {
 .algoviz-page-transition:has(.ide-problem-details),
 .algoviz-page-transition:has(.analyze-page) {
   height: calc(100vh - 54px);
+  height: calc(100dvh - 54px);
   max-height: calc(100vh - 54px);
+  max-height: calc(100dvh - 54px);
   min-height: calc(100vh - 54px);
+  min-height: calc(100dvh - 54px);
   overflow: hidden;
+}
+
+@media (max-width: 1080px) {
+  .algoviz-app-shell:has(.analyze-page),
+  .algoviz-page-transition:has(.analyze-page) {
+    height: auto;
+    max-height: none;
+    min-height: calc(100dvh - 54px);
+    overflow: visible;
+  }
+}
+
+@media (max-width: 900px) {
+  .algoviz-app-shell:has(.ide-problem-details),
+  .algoviz-page-transition:has(.ide-problem-details) {
+    height: auto;
+    max-height: none;
+    min-height: calc(100dvh - 54px);
+    overflow: visible;
+  }
 }
 
 @keyframes avFadeIn {
@@ -294,9 +319,9 @@ button:not(:disabled):active,
 button:disabled { cursor: not-allowed; opacity: 0.55; }
 :focus-visible { outline: 2px solid var(--accent-primary-hover); outline-offset: 3px; }
 
-/* The problem IDE supplies its own header; use the full viewport. */
+/* Reserve space for the top navigation bar while keeping the IDE fitted to the viewport. */
 .algoviz-page-transition:has(.ide-problem-details) {
-  height: 100dvh;
-  min-height: 100dvh;
-  max-height: 100dvh;
+  height: calc(100dvh - 54px);
+  min-height: calc(100dvh - 54px);
+  max-height: calc(100dvh - 54px);
 }

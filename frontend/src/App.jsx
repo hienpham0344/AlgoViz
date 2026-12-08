@@ -180,6 +180,7 @@ function App() {
   } else if (route === "problem-details" || route.startsWith("problem-details/")) {
       const pId = getProblemId();
       pageKey = `problem-details-${pId}`;
+      activeNav = "Problems";
       pageContent = (
         <ProblemDetailsPage
           key={pId}

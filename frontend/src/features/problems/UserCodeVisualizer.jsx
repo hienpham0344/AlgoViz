@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from "react";
+import { Maximize2, Minimize2, Pause, Play, RotateCcw, SkipBack, SkipForward, Zap } from "lucide-react";
 import "./UserCodeVisualizer.css";
 import ApiState from "../../components/ApiState.jsx";
 import AlgorithmHints from "../visualizer/AlgorithmHints.jsx";
@@ -17,7 +18,19 @@ export default function UserCodeVisualizer({
   const [stepIndex, setStepIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const timerRef = useRef(null);
+
+  useEffect(() => {
+    if (!isFullscreen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setIsFullscreen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isFullscreen]);
 
   const captured = executionResult?.trace;
   const matches = traceMatchesEditor(captured, code, testCase?.input || "");
@@ -103,12 +116,12 @@ export default function UserCodeVisualizer({
   }
 
   return (
-    <div className="user-vis-root">
+    <div className={`user-vis-root ${isFullscreen ? "is-fullscreen" : ""}`}>
       {/* 1. Header Toolbar */}
       <div className="user-vis-header">
         <div className="user-vis-header-left">
           <div className="user-vis-title-pill">
-            <span className="user-vis-pill-glyph">⚡</span>
+            <span className="user-vis-pill-glyph"><Zap size={13} strokeWidth={2.4} aria-hidden="true" /></span>
             <span>Runtime Trace</span>
           </div>
           <span className="user-vis-io-tag" title="Testcase input">
@@ -121,6 +134,19 @@ export default function UserCodeVisualizer({
             <span className="engine-dot" />
             AST / JDI
           </span>
+          <button
+            type="button"
+            className={`user-vis-fullscreen-btn ${isFullscreen ? "is-active" : ""}`}
+            onClick={() => setIsFullscreen((curr) => !curr)}
+            aria-label={isFullscreen ? "Exit fullscreen trace" : "Expand trace fullscreen"}
+            title={isFullscreen ? "Thu nhỏ (Esc)" : "Mở toàn màn hình"}
+          >
+            {isFullscreen ? (
+              <Minimize2 size={14} strokeWidth={2.2} aria-hidden="true" />
+            ) : (
+              <Maximize2 size={14} strokeWidth={2.2} aria-hidden="true" />
+            )}
+          </button>
         </div>
       </div>
 
@@ -194,10 +220,7 @@ export default function UserCodeVisualizer({
             onClick={handleReset}
             title="Reset to beginning"
           >
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
-              <polyline points="1 4 1 10 7 10" />
-              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
-            </svg>
+            <RotateCcw size={13} strokeWidth={2.4} />
           </button>
           <button
             type="button"
@@ -206,10 +229,7 @@ export default function UserCodeVisualizer({
             disabled={stepIndex <= 0}
             title="Step backward"
           >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-              <polygon points="19 20 9 12 19 4 19 20" />
-              <line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" strokeWidth="2.5" />
-            </svg>
+            <SkipBack size={12} fill="currentColor" />
           </button>
           <button
             type="button"
@@ -217,16 +237,7 @@ export default function UserCodeVisualizer({
             onClick={handleTogglePlay}
             title={isPlaying ? "Pause" : "Play"}
           >
-            {isPlaying ? (
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                <rect x="6" y="4" width="4" height="16" rx="1" />
-                <rect x="14" y="4" width="4" height="16" rx="1" />
-              </svg>
-            ) : (
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                <polygon points="6 4 20 12 6 20 6 4" />
-              </svg>
-            )}
+            {isPlaying ? <Pause size={12} fill="currentColor" /> : <Play size={12} fill="currentColor" />}
           </button>
           <button
             type="button"
@@ -235,10 +246,7 @@ export default function UserCodeVisualizer({
             disabled={isComplete}
             title="Step forward"
           >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-              <polygon points="5 4 15 12 5 20 5 4" />
-              <line x1="19" y1="19" x2="19" y2="5" stroke="currentColor" strokeWidth="2.5" />
-            </svg>
+            <SkipForward size={12} fill="currentColor" />
           </button>
         </div>
 

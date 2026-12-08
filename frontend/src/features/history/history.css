@@ -734,11 +734,14 @@
   }
 
   .history-toolbar-search {
+    min-width: 0;
     max-width: 100%;
+    width: 100%;
   }
 
   .history-toolbar-controls {
     justify-content: space-between;
+    flex-wrap: wrap;
   }
 }
 
