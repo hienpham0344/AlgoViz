@@ -29,12 +29,16 @@ public class CacheConfig {
     @Value("${algoviz.cache.ttl-minutes:10}")
     private long defaultTtlMinutes;
 
+    @Value("${algoviz.cache.catalog-ttl-minutes:60}")
+    private long catalogTtlMinutes;
+
     @Value("${algoviz.cache.max-size:1000}")
     private long defaultMaxSize;
 
     @Bean
     public CacheManager cacheManager() {
-        log.info("Initializing Caffeine CacheManager: TTL = {} min, MaxSize = {}", defaultTtlMinutes, defaultMaxSize);
+        long effectiveCatalogTtl = catalogTtlMinutes > 0 ? catalogTtlMinutes : defaultTtlMinutes;
+        log.info("Initializing Caffeine CacheManager: catalogTTL = {} min, MaxSize = {}", effectiveCatalogTtl, defaultMaxSize);
 
         CaffeineCacheManager cacheManager = new CaffeineCacheManager(
                 PROBLEMS_LIST_CACHE,
@@ -44,7 +48,7 @@ public class CacheConfig {
         );
 
         cacheManager.setCaffeine(Caffeine.newBuilder()
-                .expireAfterWrite(defaultTtlMinutes, TimeUnit.MINUTES)
+                .expireAfterWrite(effectiveCatalogTtl, TimeUnit.MINUTES)
                 .maximumSize(defaultMaxSize)
                 .recordStats());
 
