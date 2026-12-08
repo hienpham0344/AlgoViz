@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Clock, Code2, Lock, User } from "lucide-react";
 import { api, getToken } from "../services/api.js";
 import ThemeToggle from "./ThemeToggle.jsx";
 import "./components.css";
@@ -65,11 +66,7 @@ function NavigationBar({
       <div className="av-nav-left">
         <a className="av-brand" href="#problems" onClick={closeMenu}>
           <span className="av-brand-mark" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="16 18 22 12 16 6" />
-              <polyline points="8 6 2 12 8 18" />
-              <line x1="12" y1="2" x2="12" y2="22" strokeDasharray="3 3" opacity="0.6" />
-            </svg>
+            <Code2 size={20} strokeWidth={2.2} />
           </span>
           <span className="av-brand-title">Algo<strong>Viz</strong></span>
         </a>
@@ -122,10 +119,7 @@ function NavigationBar({
                     <span className="av-account-menu__sub">AlgoViz Member</span>
                   </div>
                   <a href="#profile" onClick={closeMenu}>
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                      <circle cx="12" cy="7" r="4" />
-                    </svg>
+                    <User size={15} strokeWidth={2} aria-hidden="true" />
                     <span>Profile &amp; Solutions</span>
                   </a>
                   <a
@@ -141,17 +135,11 @@ function NavigationBar({
                       window.dispatchEvent(new CustomEvent("algoviz:open-security"));
                     }}
                   >
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                    </svg>
+                    <Lock size={15} strokeWidth={2} aria-hidden="true" />
                     <span>Security</span>
                   </a>
                   <a href="#history" onClick={closeMenu}>
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <circle cx="12" cy="12" r="10" />
-                      <polyline points="12 6 12 12 16 14" />
-                    </svg>
+                    <Clock size={15} strokeWidth={2} aria-hidden="true" />
                     <span>Submission History</span>
                   </a>
                   <button

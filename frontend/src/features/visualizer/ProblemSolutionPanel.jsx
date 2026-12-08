@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from "react";
+import { Code2, Pause, Play, RotateCcw, SkipBack, SkipForward, Zap } from "lucide-react";
 import {
   fetchDebugSteps,
   checkAstToolHealth,
@@ -86,7 +87,7 @@ function SolutionVisualizerExecution({ problem, solution, onAnnounce, onStepChan
             }
             setIsAstOnline(true);
             setStepIndex(0);
-            setStatusMessage("✅ Đã kết nối & đồng bộ trace trực quan từ AST-tool JDI!");
+            setStatusMessage("Đã kết nối & đồng bộ trace trực quan từ AST-tool JDI.");
             setTimeout(() => setStatusMessage(""), 3500);
           }
         })
@@ -98,13 +99,12 @@ function SolutionVisualizerExecution({ problem, solution, onAnnounce, onStepChan
         .finally(() => clearTimeout(timeout));
 
       return () => {
-        clearTimeout(tid);
         isMounted = false;
         clearTimeout(timeout);
         controller.abort();
       };
     }
-    return () => { clearTimeout(tid); isMounted = false; };
+    return () => { isMounted = false; };
   }, [source, solution?.language, problem?.title, initialTrace]);
 
   // Current active step
@@ -223,9 +223,7 @@ function SolutionVisualizerExecution({ problem, solution, onAnnounce, onStepChan
       <div className="smooth-vis-toolbar">
         <div className="smooth-vis-toolbar__left">
           <span className="smooth-vis-badge smooth-vis-badge--ast">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-            </svg>
+            <Zap size={12} strokeWidth={2.5} aria-hidden="true" />
             <span>Trace Visualizer</span>
           </span>
           <span
@@ -250,10 +248,7 @@ function SolutionVisualizerExecution({ problem, solution, onAnnounce, onStepChan
             onClick={() => setShowSourceCode(!showSourceCode)}
             title="Toggle reference solution code pane"
           >
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="16 18 22 12 16 6" />
-              <polyline points="8 6 2 12 8 18" />
-            </svg>
+            <Code2 size={13} strokeWidth={2} aria-hidden="true" />
             <span>{showSourceCode ? "Hide Reference Code" : "Reference Code"}</span>
           </button>
         </div>
@@ -633,10 +628,7 @@ function SolutionVisualizerExecution({ problem, solution, onAnnounce, onStepChan
               title="Reset to beginning"
               aria-label="Reset execution"
             >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="1 4 1 10 7 10" />
-                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
-              </svg>
+              <RotateCcw size={13} strokeWidth={2.2} aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -646,10 +638,7 @@ function SolutionVisualizerExecution({ problem, solution, onAnnounce, onStepChan
               title="Step backward"
               aria-label="Previous step"
             >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                <polygon points="19 20 9 12 19 4 19 20" />
-                <line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-              </svg>
+              <SkipBack size={12} fill="currentColor" aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -658,16 +647,7 @@ function SolutionVisualizerExecution({ problem, solution, onAnnounce, onStepChan
               title={isPlaying ? "Pause trace" : "Play trace"}
               aria-label={isPlaying ? "Pause" : "Play"}
             >
-              {isPlaying ? (
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                  <rect x="6" y="4" width="4" height="16" rx="1" />
-                  <rect x="14" y="4" width="4" height="16" rx="1" />
-                </svg>
-              ) : (
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                  <polygon points="6 4 20 12 6 20 6 4" />
-                </svg>
-              )}
+              {isPlaying ? <Pause size={12} fill="currentColor" aria-hidden="true" /> : <Play size={12} fill="currentColor" aria-hidden="true" />}
             </button>
             <button
               type="button"
@@ -677,10 +657,7 @@ function SolutionVisualizerExecution({ problem, solution, onAnnounce, onStepChan
               title="Step forward"
               aria-label="Next step"
             >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                <polygon points="5 4 15 12 5 20 5 4" />
-                <line x1="19" y1="19" x2="19" y2="5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-              </svg>
+              <SkipForward size={12} fill="currentColor" aria-hidden="true" />
             </button>
           </div>
 

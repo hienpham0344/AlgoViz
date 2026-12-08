@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from "react";
+import { BarChart3, Check, ChevronLeft, ChevronRight, Lightbulb, Pause, Play, RefreshCw, SkipBack, Square, Star, Zap } from "lucide-react";
 import {
   generateBubbleSortTrace,
   fetchDebugSteps,
@@ -59,25 +60,6 @@ export default function SmoothSortVisualizer({
   }, [initialArray, autoPlay]);
 
   const timerRef = useRef(null);
-
-  // Trace engine state
-  const [trace, setTrace] = useState(() => generateBubbleSortTrace(initialArray));
-  const [stepIndex, setStepIndex] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(autoPlay);
-
-  useEffect(() => {
-    const id = setTimeout(() => {
-      setCurrentArray(initialArray);
-      setTrace(generateBubbleSortTrace(initialArray));
-      setTraceIsLive(false);
-      setStepIndex(0);
-      if (autoPlay) {
-        setIsPlaying(true);
-      }
-    }, 0);
-    return () => clearTimeout(id);
-  }, [initialArray, autoPlay]);
-
 
   // Check AST server health on mount
   useEffect(() => {
@@ -299,7 +281,7 @@ export default function SmoothSortVisualizer({
               onClick={() => setViewMode("bars")}
               title="Hiển thị dạng cột chiều cao"
             >
-              📊 Cột
+              <BarChart3 size={13} strokeWidth={2.2} aria-hidden="true" style={{ marginRight: 4, verticalAlign: "-2px" }} /> Cột
             </button>
             <button
               type="button"
@@ -307,7 +289,7 @@ export default function SmoothSortVisualizer({
               onClick={() => setViewMode("boxes")}
               title="Hiển thị dạng ô hộp"
             >
-              📦 Hộp
+              <Square size={13} strokeWidth={2.2} aria-hidden="true" style={{ marginRight: 4, verticalAlign: "-2px" }} /> Hộp
             </button>
           </div>
 
@@ -318,19 +300,12 @@ export default function SmoothSortVisualizer({
             disabled={isFetchingAst}
             title="Tạo trace Java từ dữ liệu hiện tại"
           >
-            <svg
+            <RefreshCw
               className={isFetchingAst ? "is-spinning" : ""}
-              width="13"
-              height="13"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
-            </svg>
+              size={13}
+              strokeWidth={2.2}
+              aria-hidden="true"
+            />
             <span>{isFetchingAst ? "Đang gọi..." : "Sync AST"}</span>
           </button>
         </div>
@@ -379,11 +354,11 @@ export default function SmoothSortVisualizer({
               currentStep.status || "idle"
             }`}
           >
-            {currentStep.type === "COMPARE" && "⚡ So sánh (Compare)"}
-            {currentStep.type === "SWAPPING" && "🔄 Đang hoán đổi vị trí"}
-            {currentStep.type === "SWAP_SETTLED" && "✓ Đã đổi chỗ xong"}
-            {currentStep.type === "PASS_END" && "✓ Xong Pass"}
-            {currentStep.type === "SORTED" && "★ Đã sắp xếp hoàn tất"}
+            {currentStep.type === "COMPARE" && <><Zap size={12} strokeWidth={2.2} aria-hidden="true" style={{ marginRight: 4, verticalAlign: "-2px" }} />So sánh (Compare)</>}
+            {currentStep.type === "SWAPPING" && <><RefreshCw size={12} strokeWidth={2.2} aria-hidden="true" style={{ marginRight: 4, verticalAlign: "-2px" }} />Đang hoán đổi vị trí</>}
+            {currentStep.type === "SWAP_SETTLED" && <><Check size={12} strokeWidth={2.5} aria-hidden="true" style={{ marginRight: 4, verticalAlign: "-2px" }} />Đã đổi chỗ xong</>}
+            {currentStep.type === "PASS_END" && <><Check size={12} strokeWidth={2.5} aria-hidden="true" style={{ marginRight: 4, verticalAlign: "-2px" }} />Xong Pass</>}
+            {currentStep.type === "SORTED" && <><Star size={12} strokeWidth={2.2} aria-hidden="true" style={{ marginRight: 4, verticalAlign: "-2px" }} />Đã sắp xếp hoàn tất</>}
             {currentStep.type === "IDLE" && "Sẵn sàng"}
           </span>
         </div>
@@ -525,7 +500,7 @@ export default function SmoothSortVisualizer({
         <div className="smooth-vis-explainer">
           <div className="smooth-vis-explainer__left">
             <span className="smooth-vis-explainer__icon">
-              {currentStep.type === "SWAPPING" ? "🔄" : currentStep.type === "COMPARE" ? "⚡" : "💡"}
+              {currentStep.type === "SWAPPING" ? <RefreshCw size={14} strokeWidth={2.2} aria-hidden="true" /> : currentStep.type === "COMPARE" ? <Zap size={14} strokeWidth={2.2} aria-hidden="true" /> : <Lightbulb size={14} strokeWidth={2.2} aria-hidden="true" />}
             </span>
             <p className="smooth-vis-explainer__text">
               <strong>{currentStep.comparison || "Thực thi"}:</strong>{" "}
@@ -544,7 +519,7 @@ export default function SmoothSortVisualizer({
             onClick={handleReset}
             title="Quay lại bước đầu (Reset)"
           >
-            ⏮
+            <SkipBack size={13} strokeWidth={2.2} aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -553,7 +528,7 @@ export default function SmoothSortVisualizer({
             disabled={stepIndex <= 0}
             title="Lùi một bước"
           >
-            ◀
+            <ChevronLeft size={14} strokeWidth={2.4} aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -561,7 +536,7 @@ export default function SmoothSortVisualizer({
             onClick={handleTogglePlay}
             title={isPlaying ? "Tạm dừng" : "Phát chuyển động"}
           >
-            {isPlaying ? "⏸" : "▶"}
+            {isPlaying ? <Pause size={13} fill="currentColor" aria-hidden="true" /> : <Play size={13} fill="currentColor" aria-hidden="true" />}
           </button>
           <button
             type="button"
@@ -570,7 +545,7 @@ export default function SmoothSortVisualizer({
             disabled={stepIndex >= trace.length - 1}
             title="Tiến một bước"
           >
-            ▶
+            <ChevronRight size={14} strokeWidth={2.4} aria-hidden="true" />
           </button>
         </div>
 

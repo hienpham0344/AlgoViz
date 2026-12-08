@@ -1,6 +1,7 @@
 import ProgressView from "../../components/ProgressView.jsx";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { X } from "lucide-react";
 import { api } from "../../services/api.js";
 import "./EditProfileModal.css";
 
@@ -83,7 +84,9 @@ export default function EditProfileModal({ isOpen, onClose, initialTab = "profil
             <h2 id="profile-modal-title">Account Settings &amp; Security</h2>
             <p className="profile-modal-sub">Quản lý hồ sơ và mật khẩu của bạn.</p>
           </div>
-          <button type="button" className="profile-modal-close-btn" onClick={onClose} disabled={busy} aria-label="Close dialog">✕</button>
+          <button type="button" className="profile-modal-close-btn" onClick={onClose} disabled={busy} aria-label="Close dialog">
+            <X size={16} strokeWidth={2.2} aria-hidden="true" />
+          </button>
         </header>
         <nav className="profile-modal-tabs" aria-label="Settings options">
           <button type="button" className={`profile-modal-tab-btn ${tab === "profile" ? "is-active" : ""}`}

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { BarChart3, BookMarked, Play, Search } from "lucide-react";
 import ThemeToggle from "../../components/ThemeToggle.jsx";
 import { api } from "../../services/api.js";
 import "./landing.css";
@@ -321,10 +322,7 @@ export default function LandingPage({ isAuthenticated = false, userName = "Devel
               aria-label="Browse algorithms and problems"
               onClick={() => { window.location.hash = "problems"; }}
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
+              <Search size={18} strokeWidth={2.2} aria-hidden="true" />
             </button>
 
             {isAuthenticated ? (
@@ -645,9 +643,7 @@ export default function LandingPage({ isAuthenticated = false, userName = "Devel
             {/* Pillar 1 */}
             <article className="kaggle-pillar-card">
               <div className="kaggle-pillar-icon-box kaggle-pillar-icon--visualizer">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <polygon points="5 3 19 12 5 21 5 3" />
-                </svg>
+                <Play size={24} strokeWidth={2.2} aria-hidden="true" />
               </div>
               <h2 className="kaggle-pillar-title">Interactive Visualizers</h2>
               <p className="kaggle-pillar-desc">
@@ -662,11 +658,7 @@ export default function LandingPage({ isAuthenticated = false, userName = "Devel
             {/* Pillar 2 */}
             <article className="kaggle-pillar-card">
               <div className="kaggle-pillar-icon-box kaggle-pillar-icon--benchmark">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="18" y1="20" x2="18" y2="10" />
-                  <line x1="12" y1="20" x2="12" y2="4" />
-                  <line x1="6" y1="20" x2="6" y2="14" />
-                </svg>
+                <BarChart3 size={24} strokeWidth={2.2} aria-hidden="true" />
               </div>
               <h2 className="kaggle-pillar-title">Code Execution Studio</h2>
               <p className="kaggle-pillar-desc">
@@ -681,10 +673,7 @@ export default function LandingPage({ isAuthenticated = false, userName = "Devel
             {/* Pillar 3 */}
             <article className="kaggle-pillar-card">
               <div className="kaggle-pillar-icon-box kaggle-pillar-icon--learn">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-                </svg>
+                <BookMarked size={24} strokeWidth={2.2} aria-hidden="true" />
               </div>
               <h2 className="kaggle-pillar-title">Structured Learning Paths</h2>
               <p className="kaggle-pillar-desc">

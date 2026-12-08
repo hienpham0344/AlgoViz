@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Check, ClipboardList, Clock, Cpu, Sparkles, X, Zap } from "lucide-react";
 import "./SubmissionCelebrationModal.css";
 
 export default function SubmissionCelebrationModal({
@@ -143,37 +144,31 @@ export default function SubmissionCelebrationModal({
           onClick={onClose}
           aria-label="Close celebration dialog"
         >
-          ✕
+          <X size={16} aria-hidden="true" />
         </button>
 
         {/* Animated Checkmark Icon */}
         <div className="celebration-hero-icon">
           <div className="celebration-glow-ring" />
           <div className="celebration-icon-circle">
-            <svg
+            <Check
               className="celebration-svg-check"
-              width="36"
-              height="36"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="var(--text-inverse)"
-              strokeWidth="3.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
+              size={36}
+              color="var(--text-inverse)"
+              strokeWidth={3.2}
+              aria-hidden="true"
+            />
           </div>
         </div>
 
         <div className="celebration-badge-pill">
-          <span className="sparkle-glyph">✨</span>
+          <span className="sparkle-glyph"><Sparkles size={13} aria-hidden="true" /></span>
           <span>ACCEPTED</span>
-          <span className="sparkle-glyph">✨</span>
+          <span className="sparkle-glyph"><Sparkles size={13} aria-hidden="true" /></span>
         </div>
 
         <h2 id="celebration-title" className="celebration-heading">
-          Congratulations! 🎉
+          Congratulations!
         </h2>
         <p className="celebration-subtext">
           All test cases passed successfully for <strong>{problemTitle}</strong>!
@@ -185,7 +180,7 @@ export default function SubmissionCelebrationModal({
           <div className="celebration-metric-box celebration-metric-box--runtime">
             <div className="metric-header">
               <div className="metric-label-group">
-                <span className="metric-icon">⏱️</span>
+                <span className="metric-icon"><Clock size={14} aria-hidden="true" /></span>
                 <span className="metric-title">Runtime</span>
               </div>
               <span className="metric-val"><strong>{runtimeMs}</strong> ms</span>
@@ -199,7 +194,7 @@ export default function SubmissionCelebrationModal({
           <div className="celebration-metric-box celebration-metric-box--memory">
             <div className="metric-header">
               <div className="metric-label-group">
-                <span className="metric-icon">🧠</span>
+                <span className="metric-icon"><Cpu size={14} aria-hidden="true" /></span>
                 <span className="metric-title">Memory</span>
               </div>
               <span className="metric-val"><strong>{memoryMb}</strong> MB</span>
@@ -220,7 +215,7 @@ export default function SubmissionCelebrationModal({
               if (onViewSolution) onViewSolution();
             }}
           >
-            <span className="btn-icon">⚡</span>
+            <span className="btn-icon"><Zap size={14} aria-hidden="true" /></span>
             <span>Explore Solution & Visualizer</span>
           </button>
 
@@ -232,7 +227,7 @@ export default function SubmissionCelebrationModal({
               if (onViewSubmissions) onViewSubmissions();
             }}
           >
-            <span className="btn-icon">📋</span>
+            <span className="btn-icon"><ClipboardList size={14} aria-hidden="true" /></span>
             <span>View Submissions Tab</span>
           </button>
         </div>
