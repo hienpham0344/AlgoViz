@@ -31,9 +31,15 @@ export function runResult(result, expected = "") {
   if (!result?.status) throw new Error("The server returned no execution result.");
   const failed = /error|exceeded|unsupported|failed|limit|wrong answer|not judged/i.test(result.status) || Boolean(result.errorMessage) || Boolean(result.partial);
   const actual = String(result.output ?? "").trim();
-  const normalize = (text) => String(text).trim().replaceAll("[", " ").replaceAll("]", " ").replaceAll(",", " ").replace(/\s+/g, " ");
-  const hasExpected = String(expected).trim() !== "";
-  const passed = !failed && (!hasExpected || normalize(actual) === normalize(expected));
+  const expectedText = String(expected).trim();
+  const normalize = (text) => String(text).replaceAll("[", " ").replaceAll("]", " ").replaceAll(",", " ").replace(/\s+/g, " ").trim();
+  const hasExpected = expectedText !== "";
+  const normActual = normalize(actual);
+  const normExpected = normalize(expectedText);
+  const outputsMatch =
+    actual.toLowerCase() === expectedText.toLowerCase() ||
+    (normActual !== "" && normActual.toLowerCase() === normExpected.toLowerCase());
+  const passed = !failed && (!hasExpected || outputsMatch);
   return {
     passed, status: failed ? result.status : !hasExpected ? "Executed" : passed ? "Passed" : "Wrong Answer",
     actual: result.errorMessage || actual || "(No output returned)", expected,
