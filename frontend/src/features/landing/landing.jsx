@@ -1,741 +1,550 @@
-import { useState, useEffect, useRef } from "react";
-import { BarChart3, BookMarked, Play, Search } from "lucide-react";
-import ThemeToggle from "../../components/ThemeToggle.jsx";
-import { api } from "../../services/api.js";
+import { useState, useEffect } from "react";
+import { motion } from "motion/react";
+import {
+  Check,
+  ChevronRight,
+  Play,
+  Sparkles,
+} from "lucide-react";
+import { useTheme } from "../../context/ThemeContext.jsx";
+import SmoothSortVisualizer from "../visualizer/SmoothSortVisualizer.jsx";
 import "./landing.css";
 
-// Partner logos matching Kaggle's infinite marquee
-function GoogleLogo() {
+const HERO_VIDEO_URL =
+  "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260508_064122_c4750c0e-7476-4b44-94a2-a85a65c63bf2.mp4";
+
+const gradientStyle = {
+  backgroundImage:
+    "linear-gradient(to right, #091020 0%, #0B2551 12.5%, #A4F4FD 32.5%, #00d2ff 50%, #0B2551 67.5%, #091020 87.5%, #091020 100%)",
+  backgroundSize: "200% auto",
+  WebkitBackgroundClip: "text",
+  backgroundClip: "text",
+  color: "transparent",
+  WebkitTextFillColor: "transparent",
+  filter: "url(#c3-noise)",
+};
+
+// Shared Primitives
+function ActionButton({ label = "Explore Problems", href = "#problems", full = false, icon: Icon = Play }) {
   return (
-    <svg className="kaggle-partner-logo" viewBox="0 0 85 28" fill="currentColor" aria-label="Google">
-      <text x="0" y="21" fontFamily="'Google Sans', Inter, system-ui, sans-serif" fontSize="21" fontWeight="700" letterSpacing="-0.5">Google</text>
-    </svg>
+    <a
+      href={href}
+      className={`group inline-flex items-center justify-center gap-2 rounded-full bg-white text-black font-medium text-sm px-5 py-3 transition-all hover:bg-white/90 active:scale-[0.98] ${
+        full ? "w-full" : ""
+      }`}
+    >
+      <Icon className="w-4 h-4 fill-current" aria-hidden="true" />
+      <span>{label}</span>
+      <ChevronRight
+        className="w-4 h-4 transition-transform group-hover:translate-x-[1px]"
+        aria-hidden="true"
+      />
+    </a>
   );
 }
 
-function OpenAILogo() {
+function SectionEyebrow({ label, tag }) {
   return (
-    <svg className="kaggle-partner-logo" viewBox="0 0 115 28" fill="currentColor" aria-label="OpenAI">
-      <g transform="translate(2, 2)">
-        <path d="M22.7 11.8a5.5 5.5 0 0 0-.5-4.3 5.6 5.6 0 0 0-5.5-2.8 5.6 5.6 0 0 0-4-1.8 5.6 5.6 0 0 0-5.3 3.7 5.6 5.6 0 0 0-3.5 2.5 5.6 5.6 0 0 0 .7 6 5.5 5.5 0 0 0 .5 4.3 5.6 5.6 0 0 0 5.5 2.8c.3.7.8 1.3 1.5 1.7a5.6 5.6 0 0 0 7.8-1.9 5.6 5.6 0 0 0 3.5-2.5 5.6 5.6 0 0 0-.7-6.1zm-8.2 9.8a4.1 4.1 0 0 1-2.5.4l.6-1.8 3.5-2 1.6.9a4.2 4.2 0 0 1-3.2 2.5zm-6.7-2.6a4.1 4.1 0 0 1-.9-2.4l1.8-.5 2 3.5-.8 1.6a4.2 4.2 0 0 1-2.1-2.2zm-1.8-6.9c.3-.8.8-1.5 1.6-2l1.2 1.5v4.1l-1.6.9a4.2 4.2 0 0 1-1.2-4.5zm9-4.2a4.1 4.1 0 0 1 2.5-.4l-.6 1.8-3.5 2-1.6-.9a4.2 4.2 0 0 1 3.2-2.5zm6.7 2.6c.5.7.8 1.5.9 2.4l-1.8.5-2-3.5.8-1.6a4.2 4.2 0 0 1 2.1 2.2zm1.8 6.9a4.1 4.1 0 0 1-1.6 2l-1.2-1.5v-4.1l1.6-.9a4.2 4.2 0 0 1 1.2 4.5z" />
-        <text x="32" y="17" fontFamily="Inter, system-ui, sans-serif" fontSize="15" fontWeight="600" letterSpacing="-0.3">OpenAI</text>
-      </g>
-    </svg>
+    <div className="inline-flex items-center gap-2.5 text-xs text-white/70">
+      <span className="w-1.5 h-1.5 rounded-full bg-white" />
+      <span className="font-medium tracking-wide">{label}</span>
+      {tag && (
+        <span className="px-2 py-0.5 rounded-full border border-white/10 text-white/50">
+          {tag}
+        </span>
+      )}
+    </div>
   );
 }
 
-function DeepMindLogo() {
-  return (
-    <svg className="kaggle-partner-logo" viewBox="0 0 125 28" fill="currentColor" aria-label="DeepMind">
-      <g transform="translate(4, 4)">
-        <circle cx="5" cy="5" r="3" />
-        <circle cx="13" cy="5" r="2" />
-        <circle cx="5" cy="13" r="2" />
-        <circle cx="13" cy="13" r="3" />
-        <text x="24" y="14" fontFamily="Inter, system-ui, sans-serif" fontSize="15" fontWeight="600" letterSpacing="-0.2">DeepMind</text>
-      </g>
-    </svg>
-  );
-}
+const ECOSYSTEM_NAMES = [
+  "Google",
+  "OpenAI",
+  "DeepMind",
+  "ARC Prize",
+  "LlamaIndex",
+  "Stanford",
+  "Cohere",
+  "Jane Street",
+];
 
-function ArcPrizeLogo() {
-  return (
-    <svg className="kaggle-partner-logo" viewBox="0 0 100 28" fill="currentColor" aria-label="ARC Prize">
-      <g transform="translate(2, 3)">
-        <rect x="0" y="3" width="4" height="15" />
-        <rect x="6" y="3" width="4" height="15" />
-        <rect x="12" y="3" width="4" height="15" />
-        <text x="22" y="11" fontFamily="Inter, system-ui, sans-serif" fontSize="11" fontWeight="800" letterSpacing="1">ARC</text>
-        <text x="22" y="20" fontFamily="Inter, system-ui, sans-serif" fontSize="9" fontWeight="700" letterSpacing="2">PRIZE</text>
-      </g>
-    </svg>
-  );
-}
-
-function LlamaIndexLogo() {
-  return (
-    <svg className="kaggle-partner-logo" viewBox="0 0 120 28" fill="currentColor" aria-label="LlamaIndex">
-      <g transform="translate(3, 4)">
-        <path d="M3 16V8l3-4 3 4v8H3zm1.5-2h3V9.5L6 7.5l-1.5 2V14z" />
-        <text x="17" y="14" fontFamily="Inter, system-ui, sans-serif" fontSize="14" fontWeight="600" letterSpacing="-0.3">LlamaIndex</text>
-      </g>
-    </svg>
-  );
-}
-
-function StanfordLogo() {
-  return (
-    <svg className="kaggle-partner-logo" viewBox="0 0 95 28" fill="currentColor" aria-label="Stanford">
-      <text x="3" y="20" fontFamily="Georgia, 'Times New Roman', serif" fontSize="17" fontWeight="600" letterSpacing="0.2">Stanford</text>
-    </svg>
-  );
-}
-
-function CohereLogo() {
-  return (
-    <svg className="kaggle-partner-logo" viewBox="0 0 90 28" fill="currentColor" aria-label="Cohere">
-      <text x="3" y="19" fontFamily="'Courier New', Courier, monospace" fontSize="16" fontWeight="700" letterSpacing="-0.5">cohere</text>
-    </svg>
-  );
-}
-
-function JaneStreetLogo() {
-  return (
-    <svg className="kaggle-partner-logo" viewBox="0 0 115 28" fill="currentColor" aria-label="Jane Street">
-      <g transform="translate(3, 4)">
-        <circle cx="5" cy="9" r="4" fill="none" stroke="currentColor" strokeWidth="2" />
-        <text x="15" y="13" fontFamily="Inter, system-ui, sans-serif" fontSize="13" fontWeight="600" letterSpacing="-0.2">Jane Street</text>
-      </g>
-    </svg>
-  );
-}
-
-// Featured routes point to real content available in the studio.
-const FEATURED_ITEMS = [
+const TRACK_CARDS = [
   {
-    id: 1,
-    tag: "Interactive Trace",
-    meta: "Two Sum",
-    typeClass: "tag-coral",
-    title: "Two Sum: Hash Map Lookup",
-    href: "#problem-details?id=1&tab=visualizer",
-  },
-  {
-    id: 2,
-    tag: "Code Studio",
-    meta: "Run code",
-    typeClass: "tag-green",
-    title: "Write code and inspect execution output",
-    href: "#visualize",
-  },
-  {
-    id: 3,
-    tag: "Interactive Trace",
-    meta: "Binary Search",
-    typeClass: "tag-blue",
-    title: "Binary Search: Pointer Movement",
-    href: "#problem-details?id=704&tab=visualizer",
-  },
-  {
-    id: 4,
-    tag: "Guided Lesson",
-    meta: "Sorting",
-    typeClass: "tag-amber",
-    title: "Sorting Invariants & Adjacent Swaps",
-    href: "#lesson?courseId=sorting-masterclass&lessonId=1",
-  },
-  {
-    id: 5,
-    tag: "Learning Paths",
-    meta: "Algorithms",
-    typeClass: "tag-blue",
-    title: "Explore Guided Algorithm Courses",
-    href: "#learn",
-  },
-  {
-    id: 6,
-    tag: "Problem Set",
-    meta: "Practice",
-    typeClass: "tag-green",
-    title: "Browse algorithm challenges",
+    tier: "Practice",
+    titleStandard: "Problems",
+    titleAdvanced: "Challenges",
+    descStandard:
+      "Browse algorithm challenges and test your solutions with instant feedback.",
+    descAdvanced:
+      "Tackle medium and hard problems with full trace inspection and submission history.",
+    features: [
+      "Filter by difficulty, topic & solve status",
+      "Two Sum, Binary Search & core classics",
+      "Browser-saved temporary code drafts",
+      "Submission history & celebration feedback",
+      "Direct jump to interactive problem visualizers",
+    ],
+    cta: "Explore Problems",
     href: "#problems",
+    isPro: false,
+  },
+  {
+    tier: "Studio",
+    titleStandard: "Visualize",
+    titleAdvanced: "Trace Lab",
+    descStandard:
+      "Write code, run it on the server, and inspect live execution output.",
+    descAdvanced:
+      "Deep-dive into Java execution traces, variable watches, and runtime metrics.",
+    features: [
+      "Server-side Java code execution",
+      "Captured source line highlighting",
+      "Array states & pointer movement playback",
+      "Runtime output & execution metrics",
+      "Step-forward, pause & reset controls",
+    ],
+    cta: "Open Studio",
+    href: "#visualize",
+    isPro: false,
+  },
+  {
+    tier: "Curriculum",
+    titleStandard: "12 Paths",
+    titleAdvanced: "Mastery",
+    descStandard:
+      "12 comprehensive curriculums with guided lessons and hands-on practice.",
+    descAdvanced:
+      "Master Sorting, Trees, Graphs, Greedy, and Dynamic Programming end-to-end.",
+    features: [
+      "Sorting Invariants & Adjacent Swaps",
+      "Trees, Graphs & shortest-path traversals",
+      "Greedy strategies & Divide-and-Conquer",
+      "Dynamic Programming state transitions",
+      "Notebook-style lessons with live visualizers",
+    ],
+    cta: "Browse Courses",
+    href: "#learn",
+    isPro: true,
   },
 ];
 
-// Curated safe spawn zones across the mountain & sky canvas
-const RANDOM_ZONES = [
-  // 1. Bottom Right (Classic base)
-  { top: "auto", bottom: "28px", left: "auto", right: "6%" },
-  // 2. Bottom Left (Slate base)
-  { top: "auto", bottom: "28px", left: "6%", right: "auto" },
-  // 3. Top Right (Warm golden sky)
-  { top: "24px", bottom: "auto", left: "auto", right: "7%" },
-  // 4. Top Left (Cool slate sky)
-  { top: "24px", bottom: "auto", left: "7%", right: "auto" },
-  // 5. Mid Right (Golden mountain flank)
-  { top: "40%", bottom: "auto", left: "auto", right: "5%" },
-  // 6. Mid Left (Slate mountain flank)
-  { top: "40%", bottom: "auto", left: "5%", right: "auto" },
-];
-
-// Rolling Kicker Titles (like Kaggle's Solution Seekers, Benchmark Climbers...)
-const KICKER_WORDS = [
-  "Algorithmic Thinkers",
-  "Problem Solvers",
-  "Competitive Programmers",
-  "System Builders",
-  "Standard Setters",
-];
-
-export default function LandingPage({ isAuthenticated = false, userName = "Developer" }) {
+export default function LandingPage({ isAuthenticated = false }) {
+  const { isDark } = useTheme();
+  const [advancedMode, setAdvancedMode] = useState(false);
   const [cookieDismissed, setCookieDismissed] = useState(() => {
     return localStorage.getItem("algoviz-cookie-accepted") === "true";
   });
 
-  // Kicker Slot-machine rotator index
-  const [kickerIndex, setKickerIndex] = useState(0);
-
-  // Floating card rotating index, random spawn zone & appearance state
-  const [cardIndex, setCardIndex] = useState(() => Math.floor(Math.random() * FEATURED_ITEMS.length));
-  const [zoneIndex, setZoneIndex] = useState(() => Math.floor(Math.random() * RANDOM_ZONES.length));
-  const [jitter, setJitter] = useState({ x: 0, y: 0 });
-  const [isSpawning, setIsSpawning] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
-
-  // Parallax container ref (uses CSS variables for 120 FPS performance without React re-render lags)
-  const containerRef = useRef(null);
-
-  // Kicker rotating timer
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setKickerIndex((prev) => (prev + 1) % KICKER_WORDS.length);
-    }, 2800);
-    return () => clearInterval(timer);
-  }, []);
-
-  // Floating card auto-cycler timer: stays visible for full duration, fades out, hops to a random new zone, and fades in
-  useEffect(() => {
-    let isCancelled = false;
-    let cycleTimer = null;
-    let fadeOutTimer = null;
-    let fadeInTimer = null;
-
-    const runCycle = () => {
-      if (isCancelled) return;
-
-      // 1. Stay visible for full 4.5s countdown
-      cycleTimer = setTimeout(() => {
-        if (isCancelled) return;
-
-        // 2. Smoothly fade out current card
-        setIsSpawning(true);
-
-        // 3. After fade-out animation completes (300ms), reposition & change item while invisible
-        fadeOutTimer = setTimeout(() => {
-          if (isCancelled) return;
-
-          setZoneIndex((prev) => {
-            let next;
-            do {
-              next = Math.floor(Math.random() * RANDOM_ZONES.length);
-            } while (next === prev && RANDOM_ZONES.length > 1);
-            return next;
-          });
-
-          setCardIndex((prev) => {
-            let next;
-            do {
-              next = Math.floor(Math.random() * FEATURED_ITEMS.length);
-            } while (next === prev && FEATURED_ITEMS.length > 1);
-            return next;
-          });
-
-          setJitter({
-            x: Math.round((Math.random() - 0.5) * 20),
-            y: Math.round((Math.random() - 0.5) * 14),
-          });
-
-
-          // 4. Brief pause while invisible (80ms), then fade in smoothly at the new spot
-          fadeInTimer = setTimeout(() => {
-            if (isCancelled) return;
-            setIsSpawning(false);
-
-            // 5. Schedule the next cycle recursively
-            runCycle();
-          }, 80);
-        }, 300);
-      }, 4500);
-    };
-
-    if (!isHovered) {
-      runCycle();
-    } else {
-      const id = setTimeout(() => setIsSpawning(false), 0);
-      return () => clearTimeout(id);
-    }
-
-    return () => {
-      isCancelled = true;
-      if (cycleTimer) clearTimeout(cycleTimer);
-      if (fadeOutTimer) clearTimeout(fadeOutTimer);
-      if (fadeInTimer) clearTimeout(fadeInTimer);
-    };
-  }, [isHovered]);
-
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
-
-  // High-performance hardware-accelerated mouse parallax
-  const handleMouseMove = (e) => {
-    if (!containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-    const y = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-    containerRef.current.style.setProperty("--mouse-x", x.toFixed(3));
-    containerRef.current.style.setProperty("--mouse-y", y.toFixed(3));
-  };
-
-  const handleMouseLeave = () => {
-    if (!containerRef.current) return;
-    containerRef.current.style.setProperty("--mouse-x", "0");
-    containerRef.current.style.setProperty("--mouse-y", "0");
-  };
 
   const handleDismissCookie = () => {
     localStorage.setItem("algoviz-cookie-accepted", "true");
     setCookieDismissed(true);
   };
 
-  const currentItem = FEATURED_ITEMS[cardIndex] || FEATURED_ITEMS[0];
-  const currentZone = RANDOM_ZONES[zoneIndex] || RANDOM_ZONES[0];
-  const initial = (userName && userName !== "Your name" ? userName.charAt(0) : "U").toUpperCase();
-
   return (
-    <div className="kaggle-landing">
-      {/* 1. TOP NAVBAR */}
-      <header className="kaggle-header" role="banner">
-        <div className="kaggle-header-inner">
-          <div className="kaggle-header-left">
-            <a className="kaggle-brand" href="#landing" aria-label="AlgoViz Home">
-              algoviz
-            </a>
+    <div
+      className={`av-landing ${
+        isDark ? "" : "av-landing--light"
+      } relative min-h-[calc(100vh-54px)] overflow-x-hidden bg-[#0c0c0c] text-white selection:bg-[#3D81E3]/30`}
+    >
+      {/* Root SVG Noise Filter for Shiny Headline */}
+      <svg className="hidden" width="0" height="0" aria-hidden="true">
+        <defs>
+          <filter id="c3-noise">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.9"
+              numOctaves="2"
+              stitchTiles="stitch"
+            />
+            <feColorMatrix
+              type="matrix"
+              values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.35 0"
+            />
+            <feComposite in2="SourceGraphic" operator="in" result="noise" />
+            <feBlend in="SourceGraphic" in2="noise" mode="multiply" />
+          </filter>
+        </defs>
+      </svg>
 
-            <nav className="kaggle-nav-menu" aria-label="Main Navigation">
-              <a className="kaggle-nav-link" href="#problems">
-                Problems
-              </a>
-              <a className="kaggle-nav-link" href="#visualize">
-                Visualize
-              </a>
-              <a className="kaggle-nav-link" href="#learn">
-                Learn
-              </a>
-            </nav>
-          </div>
+      {/* Global Background Video (fixed, behind everything) */}
+      <div className="av-video-layer fixed inset-0 z-0 pointer-events-none">
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="w-full h-full object-cover pointer-events-none opacity-80"
+          src={HERO_VIDEO_URL}
+        />
+        <div className="av-video-scrim absolute inset-0 bg-[#0c0c0c]/45" />
+      </div>
 
-          <div className="kaggle-header-right">
-            <ThemeToggle className="av-theme-toggle--compact" />
-            <button
-              className="kaggle-search-btn"
-              aria-label="Browse algorithms and problems"
-              onClick={() => { window.location.hash = "problems"; }}
+      {/* Fixed Vertical Guide Lines at 36rem container edges */}
+      <div className="av-guide-line hidden md:block pointer-events-none fixed inset-y-0 left-1/2 -translate-x-[calc(50%+36rem)] w-px bg-white/10 z-[5]" />
+      <div className="av-guide-line hidden md:block pointer-events-none fixed inset-y-0 left-1/2 translate-x-[calc(-50%+36rem)] w-px bg-white/10 z-[5]" />
+
+      {/* Main Content Layer */}
+      <div className="relative z-10">
+        {/* SECTION 2 — HERO */}
+        <section
+          className="max-w-6xl mx-auto px-6 pt-16 md:pt-24 pb-20 text-center flex flex-col items-center"
+          aria-labelledby="algoviz-hero-heading"
+        >
+          <motion.h1
+            id="algoviz-hero-heading"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: 0.8,
+              delay: 0.3,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            className="text-4xl md:text-7xl font-semibold tracking-tight leading-[0.9]"
+          >
+            <span className="block text-white">Algorithms.</span>
+            <span
+              className="block animate-shiny pb-2"
+              style={gradientStyle}
             >
-              <Search size={18} strokeWidth={2.2} aria-hidden="true" />
-            </button>
+              Visualized
+            </span>
+          </motion.h1>
 
-            {isAuthenticated ? (
-              <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                <a
-                  href="#profile"
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    width: "36px",
-                    height: "36px",
-                    borderRadius: "50%",
-                    background: "#202124",
-                    color: "#ffffff",
-                    fontWeight: 700,
-                    fontSize: "14px",
-                    textDecoration: "none",
-                  }}
-                  title={userName}
-                >
-                  {initial}
-                </a>
-                <button
-                  type="button"
-                  className="kaggle-login-btn"
-                  onClick={() => {
-                    window.location.hash = "#landing";
-                    api.logout().catch(() => {});
-                  }}
-                  style={{ cursor: "pointer", border: "1px solid #dadce0" }}
-                >
-                  Logout
-                </button>
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.5, ease: "easeOut" }}
+            className="mt-8 text-white/60 max-w-md text-base leading-[1.5]"
+          >
+            Practice problems, execution traces, and guided lessons that help you
+            understand algorithms at the frontier.
+          </motion.p>
+
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.7, ease: "easeOut" }}
+            className="mt-8 flex flex-col items-center gap-3"
+          >
+            <ActionButton
+              label={isAuthenticated ? "Open Problem Set" : "Start Practicing"}
+              href="#problems"
+              icon={Play}
+            />
+          </motion.div>
+        </section>
+
+        {/* SECTION 4 — INTERACTIVE STUDIO MOCKUP */}
+        <section className="max-w-6xl mx-auto px-6 py-16 md:py-24">
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 1.1, ease: [0.22, 1, 0.36, 1] }}
+            className="av-studio-window relative rounded-2xl overflow-hidden border border-white/10 bg-[#0e1014]/90 backdrop-blur-2xl"
+          >
+            {/* Title bar */}
+            <div className="h-10 px-4 border-b border-white/10 flex items-center justify-between bg-black/30">
+              <div className="flex items-center gap-2">
+                <span className="w-3 h-3 rounded-full bg-[#ff5f57]" />
+                <span className="w-3 h-3 rounded-full bg-[#febc2e]" />
+                <span className="w-3 h-3 rounded-full bg-[#28c840]" />
               </div>
-            ) : (
-              <>
-                <a className="kaggle-login-btn" href="#login">
-                  Login
-                </a>
-
-                <a className="kaggle-signup-btn" href="#register">
-                  Sign Up
-                </a>
-              </>
-            )}
-          </div>
-        </div>
-      </header>
-
-      {/* 2. HERO DISPLAY SECTION */}
-      <section className="kaggle-hero-section" aria-labelledby="kaggle-hero-heading">
-        <div className="kaggle-hero-content">
-          {/* Animated Kicker with rolling slot-machine text */}
-          <div className="kaggle-hero-kicker">
-            <span className="kaggle-kicker-prefix">AlgoViz is for </span>
-            <span className="kaggle-kicker-rotator" aria-live="polite">
-              <span
-                className="kaggle-kicker-track"
-                style={{ transform: `translateY(-${kickerIndex * 1.5}em)` }}
+              <span className="text-xs text-white/50">AlgoViz — Execution Studio</span>
+              <a
+                href="#visualize"
+                className="text-xs text-white/60 hover:text-white transition-colors"
               >
-                {KICKER_WORDS.map((word, i) => (
+                Open Studio →
+              </a>
+            </div>
+
+            {/* Live AlgoViz Visualizer from the Web App */}
+            <div className="p-3 md:p-5">
+              <SmoothSortVisualizer />
+            </div>
+          </motion.div>
+        </section>
+
+        {/* SECTION 5 — FEATURE SPOTLIGHT (Triage Layout -> AlgoViz Trace & Curriculum Breakdown) */}
+        <section className="max-w-6xl mx-auto px-6 py-20 md:py-28">
+          <div className="grid md:grid-cols-2 gap-10 md:gap-16 items-start">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.7, ease: "easeOut" }}
+            >
+              <SectionEyebrow label="Studio" tag="Interactive" />
+              <h2 className="mt-5 text-3xl md:text-5xl font-semibold tracking-tight leading-[1.02]">
+                Understand every step
+                <br />
+                in a single pass.
+              </h2>
+              <p className="mt-6 text-white/60 text-base leading-[1.6] max-w-md">
+                Explore supported problems with captured source lines, variables,
+                array states, and step controls — plus server-side Java execution
+                traces and 12 guided curriculums.
+              </p>
+
+              <div className="mt-7 flex flex-wrap gap-2">
+                {[
+                  "Step Controls",
+                  "Variable Watch",
+                  "Java Traces",
+                  "12 Curriculums",
+                ].map((chip) => (
                   <span
-                    key={word}
-                    className={`kaggle-kicker-item ${i === kickerIndex ? "is-active" : ""}`}
+                    key={chip}
+                    className="text-xs text-white/70 px-3 py-1.5 rounded-full border border-white/10 bg-white/[0.03]"
                   >
-                    {word}
+                    {chip}
                   </span>
                 ))}
-              </span>
-            </span>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.7, delay: 0.1, ease: "easeOut" }}
+              className="liquid-glass rounded-2xl p-5"
+            >
+              <div className="text-xs text-white/50 mb-4">
+                AlgoViz · 12 Learning Paths &amp; Live Visualizers
+              </div>
+              <div className="space-y-3">
+                {[
+                  {
+                    title: "Interactive Visualizers",
+                    count: 2,
+                    color: "#ffffff",
+                    items: [
+                      "Two Sum — Hash Map Lookup",
+                      "Binary Search — Pointer Movement",
+                    ],
+                    href: "#visualizer",
+                  },
+                  {
+                    title: "Code Execution Studio",
+                    count: 3,
+                    color: "#e5e5e5",
+                    items: [
+                      "Server-side Java runner",
+                      "Runtime metrics & captured source lines",
+                    ],
+                    href: "#visualize",
+                  },
+                  {
+                    title: "Guided Learning Paths",
+                    count: 12,
+                    color: "#a3a3a3",
+                    items: [
+                      "Sorting Invariants & Adjacent Swaps",
+                      "Trees, Graphs, Greedy & Dynamic Programming",
+                    ],
+                    href: "#learn",
+                  },
+                  {
+                    title: "Problem Set & Drafts",
+                    count: 42,
+                    color: "#525252",
+                    items: ["Practice Challenges · Submissions · Local Drafts"],
+                    href: "#problems",
+                  },
+                ].map((group) => (
+                  <a
+                    key={group.title}
+                    href={group.href}
+                    className="block liquid-glass rounded-lg p-3 hover:bg-white/[0.04] transition-colors"
+                  >
+                    <div className="flex items-center justify-between text-xs font-medium">
+                      <span className="flex items-center gap-2 text-white">
+                        <span
+                          className="w-2 h-2 rounded-full"
+                          style={{ backgroundColor: group.color }}
+                        />
+                        {group.title}
+                      </span>
+                      <span className="text-white/40">{group.count}</span>
+                    </div>
+                    <div className="mt-1.5 space-y-0.5 text-xs text-white/55">
+                      {group.items.map((line) => (
+                        <div key={line}>{line}</div>
+                      ))}
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </motion.div>
           </div>
+        </section>
 
-          <h1 id="kaggle-hero-heading" className="kaggle-hero-title">
-            Evaluating what works at the algorithmic frontier
-          </h1>
+        {/* SECTION 6 — ECOSYSTEM LOGO CLOUD */}
+        <section className="max-w-6xl mx-auto px-6 py-16 md:py-20">
+          <div className="text-center text-xs uppercase tracking-widest text-white/40">
+            Ideas from across the engineering ecosystem
+          </div>
+          <div className="mt-10 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-6 text-center">
+            {ECOSYSTEM_NAMES.map((name, i) => (
+              <motion.div
+                key={name}
+                initial={{ opacity: 0, y: 8 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.4, delay: i * 0.05 }}
+                className="text-sm font-semibold tracking-tight text-white/50 hover:text-white transition-colors"
+              >
+                {name}
+              </motion.div>
+            ))}
+          </div>
+        </section>
 
-          <p className="kaggle-hero-subtitle">
-            Practice problems, execution traces, and guided lessons that help you understand algorithms.
-          </p>
-        </div>
-
-        {/* 3. INTERACTIVE PANORAMIC MOUNTAIN & ANIMATED CONSTELLATION MESH */}
-        <div
-          ref={containerRef}
-          className="kaggle-panorama-container"
-          role="img"
-          aria-label="Interactive geometric mountain landscape with animated glowing algorithmic network constellation"
-          onMouseMove={handleMouseMove}
-          onMouseLeave={handleMouseLeave}
-        >
-          <svg
-            className="kaggle-panorama-svg"
-            viewBox="0 0 1600 460"
-            preserveAspectRatio="xMidYMid slice"
-            xmlns="http://www.w3.org/2000/svg"
-          >
+        {/* SECTION 8 — C3 WATERMARK & TRACKS SECTION */}
+        <section className="c3-pricing-section">
+          <svg className="hidden" width="0" height="0" aria-hidden="true">
             <defs>
-              {/* Sky Background Gradient */}
-              <linearGradient id="kaggleSkyGradient" x1="0%" y1="30%" x2="100%" y2="50%">
-                <stop offset="0%" stopColor="#9C968B" />
-                <stop offset="28%" stopColor="#BAB4A8" />
-                <stop offset="55%" stopColor="#D5CFBE" />
-                <stop offset="78%" stopColor="#EAB841" />
-                <stop offset="100%" stopColor="#F5A31B" />
-              </linearGradient>
-
-              {/* Sun Flare radial glow with animated breathing shimmer */}
-              <radialGradient id="kaggleSunGlow" cx="90%" cy="40%" r="65%">
-                <stop offset="0%" stopColor="#FFF2A3" stopOpacity="0.9" />
-                <stop offset="35%" stopColor="#F5B229" stopOpacity="0.45" />
-                <stop offset="100%" stopColor="#EAB841" stopOpacity="0" />
-              </radialGradient>
-
-              {/* Shading gradients for mountain facets */}
-              <linearGradient id="goldFacet1" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#FFE066" />
-                <stop offset="100%" stopColor="#F5A623" />
-              </linearGradient>
-              <linearGradient id="goldFacet2" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#F7C948" />
-                <stop offset="100%" stopColor="#E69500" />
-              </linearGradient>
-              <linearGradient id="snowFacet" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#FFFFFF" />
-                <stop offset="100%" stopColor="#EDF2F7" />
-              </linearGradient>
-              <linearGradient id="slateFacet" x1="100%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#CBD5E1" />
-                <stop offset="100%" stopColor="#94A3B8" />
-              </linearGradient>
-              <linearGradient id="shadowFacet" x1="100%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#8295A8" />
-                <stop offset="100%" stopColor="#627D98" />
-              </linearGradient>
-
-              {/* Glow filter for constellation pulses */}
-              <filter id="nodeGlow" x="-50%" y="-50%" width="200%" height="200%">
-                <feGaussianBlur stdDeviation="3" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
+              <filter id="c3-noise">
+                <feTurbulence
+                  type="fractalNoise"
+                  baseFrequency="0.5"
+                  numOctaves="2"
+                  stitchTiles="stitch"
+                />
+                <feComponentTransfer>
+                  <feFuncA type="linear" slope="0.075" />
+                </feComponentTransfer>
+                <feComposite in2="SourceGraphic" operator="in" result="noise" />
+                <feBlend in="SourceGraphic" in2="noise" mode="overlay" />
               </filter>
             </defs>
-
-            {/* Sky backdrop */}
-            <rect width="1600" height="460" fill="url(#kaggleSkyGradient)" />
-            <rect className="kaggle-sun-glow-animated" width="1600" height="460" fill="url(#kaggleSunGlow)" />
-
-            {/* Distant foothills / haze horizon */}
-            <path d="M0 410 Q 400 370 800 395 T 1600 410 L 1600 460 L 0 460 Z" fill="rgba(255, 255, 255, 0.18)" />
-
-            {/* === CENTRAL MT. FUJI STYLE POLYGONAL MOUNTAIN (Parallax layer 1) === */}
-            <g id="kaggle-mountain-polygons" className="kaggle-parallax-layer-mountain">
-              {/* Left Shadow Slopes (Cool Slate & Blue-Grey) */}
-              <polygon points="800,120 730,195 640,240 540,290 320,380 180,440 800,440" fill="url(#shadowFacet)" opacity="0.9" />
-              <polygon points="800,120 740,210 680,260 520,370 410,440 650,440" fill="url(#slateFacet)" opacity="0.85" />
-              <polygon points="730,195 650,270 570,320 480,410 400,440 540,440" fill="#718096" opacity="0.6" />
-
-              {/* Central Snow Ridges & White Facets */}
-              <polygon points="800,120 780,180 750,225 790,260 815,220 800,120" fill="url(#snowFacet)" />
-              <polygon points="800,120 815,220 840,240 870,185 800,120" fill="#FFFFFF" />
-              <polygon points="780,180 710,250 745,290 790,260" fill="#E2E8F0" />
-              <polygon points="750,225 680,310 725,350 760,305" fill="#CBD5E1" />
-              <polygon points="725,350 630,410 670,440 760,440" fill="#A0AEC0" />
-
-              {/* Eastern / Sunlit Golden Facets (Catching Dawn Sunlight) */}
-              <polygon points="800,120 870,185 910,215 885,270 830,230" fill="url(#goldFacet1)" />
-              <polygon points="870,185 950,225 990,275 920,295 885,270" fill="url(#goldFacet2)" />
-              <polygon points="910,215 1010,270 1060,330 980,350 920,295" fill="url(#goldFacet1)" />
-              <polygon points="950,225 1070,305 1140,365 1040,390 980,350" fill="url(#goldFacet2)" />
-              <polygon points="1010,270 1150,350 1260,405 1140,435 1040,390" fill="url(#goldFacet1)" />
-              <polygon points="1150,350 1290,410 1440,440 1260,440" fill="#F6AD55" opacity="0.8" />
-
-              {/* Ridge highlights in snow white & bright gold */}
-              <polygon points="815,220 860,280 840,340 790,310 790,260" fill="#FFFFFF" opacity="0.95" />
-              <polygon points="860,280 900,345 870,390 820,360 840,340" fill="url(#goldFacet1)" />
-              <polygon points="840,340 880,410 840,440 790,440 810,380" fill="#F7FAFC" />
-              <polygon points="900,345 960,405 920,440 870,440 870,390" fill="url(#goldFacet2)" />
-            </g>
-
-            {/* === ALGORITHMIC CONSTELLATION GRAPH LINES & ANIMATED PULSING NODES (Parallax layer 2) === */}
-            <g
-              id="kaggle-algorithmic-constellations"
-              className="kaggle-parallax-layer-constellation"
-              stroke="rgba(255, 255, 255, 0.85)"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              {/* Static constellation wireframe */}
-              <line x1="600" y1="210" x2="690" y2="170" />
-              <line x1="690" y1="170" x2="800" y2="120" />
-              <line x1="800" y1="120" x2="890" y2="150" />
-              <line x1="890" y1="150" x2="1020" y2="210" />
-              <line x1="1020" y1="210" x2="1120" y2="280" />
-
-              <line x1="600" y1="210" x2="710" y2="250" />
-              <line x1="690" y1="170" x2="780" y2="180" />
-              <line x1="800" y1="120" x2="840" y2="240" />
-              <line x1="890" y1="150" x2="885" y2="270" />
-              <line x1="1020" y1="210" x2="980" y2="350" />
-
-              {/* Sky branches */}
-              <line x1="690" y1="170" x2="610" y2="120" opacity="0.75" />
-              <line x1="800" y1="120" x2="800" y2="60" opacity="0.8" />
-              <line x1="890" y1="150" x2="960" y2="90" opacity="0.75" />
-              <line x1="1020" y1="210" x2="1080" y2="160" opacity="0.7" />
-
-              {/* Animated Glowing Execution Wave Traces (Simulating algorithm traversal flow) */}
-              <line className="kaggle-constellation-flow flow-1" x1="690" y1="170" x2="800" y2="120" stroke="#FFE066" strokeWidth="2.2" />
-              <line className="kaggle-constellation-flow flow-2" x1="800" y1="120" x2="890" y2="150" stroke="#FFFFFF" strokeWidth="2.2" />
-              <line className="kaggle-constellation-flow flow-3" x1="890" y1="150" x2="1020" y2="210" stroke="#FFE066" strokeWidth="2.2" />
-              <line className="kaggle-constellation-flow flow-4" x1="800" y1="120" x2="840" y2="240" stroke="#FFFFFF" strokeWidth="2" strokeDasharray="6 4" />
-
-              {/* Constellation Nodes with Staggered Pulse Animations */}
-              <circle className="kaggle-pulse-node node-1" cx="690" cy="170" r="4.5" fill="#FFFFFF" filter="url(#nodeGlow)" />
-              <circle className="kaggle-pulse-node node-peak" cx="800" cy="120" r="6" fill="#FFFFFF" filter="url(#nodeGlow)" />
-              <circle className="kaggle-pulse-node node-2" cx="890" cy="150" r="4.5" fill="#FFFFFF" filter="url(#nodeGlow)" />
-              <circle className="kaggle-pulse-node node-3" cx="1020" cy="210" r="4.5" fill="#FFFFFF" filter="url(#nodeGlow)" />
-              <circle className="kaggle-pulse-node node-4" cx="600" cy="210" r="3.5" fill="#FFFFFF" />
-              <circle className="kaggle-pulse-node node-5" cx="1120" cy="280" r="4" fill="#FFFFFF" />
-
-              {/* Sky floating data vertices */}
-              <circle className="kaggle-pulse-node node-6" cx="800" cy="60" r="3" fill="#FFFFFF" opacity="0.9" />
-              <circle className="kaggle-pulse-node node-7" cx="610" cy="120" r="3" fill="#FFFFFF" opacity="0.8" />
-              <circle className="kaggle-pulse-node node-gold-1" cx="960" cy="90" r="3.8" fill="#FFD363" filter="url(#nodeGlow)" />
-              <circle className="kaggle-pulse-node node-gold-2" cx="1080" cy="160" r="3.2" fill="#FFE066" />
-
-              {/* Animated direction arrow heads */}
-              <polygon className="kaggle-vector-arrow arrow-1" points="798,62 800,53 802,62" fill="#FFFFFF" stroke="none" />
-              <polygon className="kaggle-vector-arrow arrow-2" points="958,92 964,84 965,93" fill="#FFE066" stroke="none" />
-            </g>
           </svg>
 
-          {/* FLOATING INTERACTIVE PREVIEW CARD WITH RANDOMIZED SPAWN POSITION ACROSS PANORAMA */}
-          <a
-            className={`kaggle-floating-card ${isSpawning ? "is-spawning" : "has-spawned"}`}
-            href={currentItem.href}
-            aria-label={`Open featured content: ${currentItem.title}`}
-            style={{
-              ...currentZone,
-              "--jitter-x": `${jitter.x}px`,
-              "--jitter-y": `${jitter.y}px`,
-            }}
-            onMouseEnter={() => {
-              setIsHovered(true);
-              setIsSpawning(false);
-            }}
-            onMouseLeave={() => setIsHovered(false)}
-          >
-            <div className="kaggle-card-inner">
-              <div className="kaggle-card-header">
-                <div className="kaggle-card-tag-wrapper">
-                  <span className={`kaggle-card-tag ${currentItem.typeClass}`}>
-                    {currentItem.tag}
-                  </span>
+          <div className="c3-watermark-container">
+            <div className="c3-watermark-main">
+              <span className="c3-watermark-line-1">Algorithms.</span>
+              <span className="c3-watermark-line-2">Visualized</span>
+            </div>
+          </div>
+
+          <div className="c3-grid">
+            {TRACK_CARDS.map((card) => (
+              <div
+                key={card.tier}
+                className={`c3-card ${card.isPro ? "c3-card-pro" : ""}`}
+              >
+                <div className="c3-tier-small">{card.tier}</div>
+                <div className="c3-tier-large">
+                  {advancedMode ? card.titleAdvanced : card.titleStandard}
                 </div>
-                <span className="kaggle-card-meta">{currentItem.meta}</span>
-              </div>
-              <div className="kaggle-card-title">
-                {currentItem.title}
-              </div>
-            </div>
-          </a>
-        </div>
-      </section>
+                <p className="c3-desc">
+                  {advancedMode ? card.descAdvanced : card.descStandard}
+                </p>
 
-      {/* Illustrative ecosystem references; no partnership is implied. */}
-      <section className="kaggle-trusted-bar" aria-label="Technology ecosystem references">
-        <div className="kaggle-trusted-caption">
-          Ideas from across the engineering ecosystem
-        </div>
-        <div className="kaggle-marquee-wrapper">
-          <div className="kaggle-marquee-track">
-            {/* Set 1 */}
-            <div className="kaggle-partner-set">
-              <GoogleLogo />
-              <OpenAILogo />
-              <DeepMindLogo />
-              <ArcPrizeLogo />
-              <LlamaIndexLogo />
-              <StanfordLogo />
-              <CohereLogo />
-              <JaneStreetLogo />
-            </div>
-            {/* Set 2 (Duplicate for seamless infinite loop) */}
-            <div className="kaggle-partner-set" aria-hidden="true">
-              <GoogleLogo />
-              <OpenAILogo />
-              <DeepMindLogo />
-              <ArcPrizeLogo />
-              <LlamaIndexLogo />
-              <StanfordLogo />
-              <CohereLogo />
-              <JaneStreetLogo />
-            </div>
-            {/* Set 3 (Triplicate to ensure ultra-wide screen coverage) */}
-            <div className="kaggle-partner-set" aria-hidden="true">
-              <GoogleLogo />
-              <OpenAILogo />
-              <DeepMindLogo />
-              <ArcPrizeLogo />
-              <LlamaIndexLogo />
-              <StanfordLogo />
-              <CohereLogo />
-              <JaneStreetLogo />
-            </div>
+                <ul className="c3-list">
+                  {card.features.map((feat) => (
+                    <li key={feat}>
+                      <span className="c3-check">
+                        <Check className="w-3.5 h-3.5 text-white" />
+                      </span>
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <a href={card.href} className="c3-btn">
+                  {card.cta}
+                </a>
+              </div>
+            ))}
           </div>
-        </div>
-      </section>
 
-      {/* 5. THREE PILLARS / FEATURES */}
-      <section className="kaggle-pillars-section" aria-labelledby="pillars-heading">
-        <div className="kaggle-section-container">
-          <div className="kaggle-pillars-grid">
-            {/* Pillar 1 */}
-            <article className="kaggle-pillar-card">
-              <div className="kaggle-pillar-icon-box kaggle-pillar-icon--visualizer">
-                <Play size={24} strokeWidth={2.2} aria-hidden="true" />
-              </div>
-              <h2 className="kaggle-pillar-title">Interactive Visualizers</h2>
-              <p className="kaggle-pillar-desc">
-                Explore supported problems with captured source lines, variables, array states, and step controls.
+          <div className="c3-toggle-wrap">
+            <span className="text-sm text-white/60">Advanced View</span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={advancedMode}
+              aria-label="Toggle advanced track view"
+              onClick={() => setAdvancedMode((prev) => !prev)}
+              className={`c3-toggle ${advancedMode ? "active" : ""}`}
+            >
+              <span className="c3-toggle-knob" />
+            </button>
+          </div>
+        </section>
+
+        {/* SECTION 9 — FINAL CTA */}
+        <section className="max-w-6xl mx-auto px-6 py-20 md:py-32">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.7, ease: "easeOut" }}
+            className="liquid-glass relative overflow-hidden rounded-3xl px-8 py-16 md:py-24 text-center"
+          >
+            <div
+              className="pointer-events-none absolute inset-0 opacity-30"
+              style={{
+                background:
+                  "radial-gradient(600px circle at 50% 0%, rgba(255,255,255,0.15), transparent 70%)",
+              }}
+            />
+
+            <div className="relative z-10">
+              <h2 className="text-4xl md:text-6xl font-semibold tracking-tight leading-[1.02]">
+                Start practicing algorithms
+                <br />
+                with AlgoViz.
+              </h2>
+              <p className="mt-6 text-white/60 max-w-md mx-auto text-sm leading-[1.6]">
+                Practice problems, execution traces, and guided lessons that help
+                you understand algorithms.
               </p>
-              <a className="kaggle-pillar-link" href="#visualizer">
-                Launch Visualizer
-                <span className="kaggle-arrow" aria-hidden="true">→</span>
-              </a>
-            </article>
 
-            {/* Pillar 2 */}
-            <article className="kaggle-pillar-card">
-              <div className="kaggle-pillar-icon-box kaggle-pillar-icon--benchmark">
-                <BarChart3 size={24} strokeWidth={2.2} aria-hidden="true" />
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <ActionButton
+                  label={isAuthenticated ? "Continue Practicing" : "Get Started for Free"}
+                  href={isAuthenticated ? "#problems" : "#register"}
+                  icon={Sparkles}
+                />
+                <a
+                  href="#problems"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 text-white text-sm font-medium px-5 py-3 hover:bg-white/5 transition-colors"
+                >
+                  <span>Explore Problem Set</span>
+                  <ChevronRight className="w-4 h-4" />
+                </a>
               </div>
-              <h2 className="kaggle-pillar-title">Code Execution Studio</h2>
-              <p className="kaggle-pillar-desc">
-                Run code on the server, inspect output and runtime metrics, and explore Java execution traces.
-              </p>
-              <a className="kaggle-pillar-link" href="#visualize">
-                Open Visualize Studio
-                <span className="kaggle-arrow" aria-hidden="true">→</span>
-              </a>
-            </article>
-
-            {/* Pillar 3 */}
-            <article className="kaggle-pillar-card">
-              <div className="kaggle-pillar-icon-box kaggle-pillar-icon--learn">
-                <BookMarked size={24} strokeWidth={2.2} aria-hidden="true" />
-              </div>
-              <h2 className="kaggle-pillar-title">Structured Learning Paths</h2>
-              <p className="kaggle-pillar-desc">
-                12 comprehensive curriculums spanning Sorting, Trees, Graphs, Greedy, and Dynamic Programming with hands-on practice.
-              </p>
-              <a className="kaggle-pillar-link" href="#learn">
-                Browse All Courses
-                <span className="kaggle-arrow" aria-hidden="true">→</span>
-              </a>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. CALL TO ACTION BANNER */}
-      <section className="kaggle-cta-section">
-        <div className="kaggle-cta-card">
-          <h2 className="kaggle-cta-heading">
-            Start practicing algorithms with AlgoViz
-          </h2>
-          <div className="kaggle-cta-actions">
-            <a className="kaggle-btn-dark" href="#register">
-              Get Started for Free
-            </a>
-            <a className="kaggle-btn-outline" href="#problems">
-              Explore Problem Set
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* 7. FOOTER */}
-      <footer className="kaggle-footer">
-        <div className="kaggle-footer-inner">
-          <div className="kaggle-footer-brand">
-            <span className="kaggle-footer-logo">algoviz</span>
-            <span className="kaggle-footer-copy">© 2026 AlgoViz, Inc. All rights reserved.</span>
-          </div>
-          <div className="kaggle-footer-links">
-            <a href="#problems">Problems</a>
-            <a href="#visualize">Visualize</a>
-            <a href="#learn">Learn</a>
-            <a href="#profile">Profile</a>
-          </div>
-        </div>
-      </footer>
+            </div>
+          </motion.div>
+        </section>
+      </div>
 
       {/* Browser storage notice */}
       {!cookieDismissed && (
-        <aside className="kaggle-cookie-banner" role="region" aria-label="Browser storage notice">
-          <div className="kaggle-cookie-content">
-            <p className="kaggle-cookie-text">
-              AlgoViz stores your theme preference, sign-in session, and temporary code drafts in this browser.
+        <aside
+          className="av-cookie-banner fixed bottom-4 left-4 right-4 md:left-auto md:right-6 md:max-w-md z-50 liquid-glass rounded-2xl p-4 bg-[#0e1014]/85"
+          role="region"
+          aria-label="Browser storage notice"
+        >
+          <div className="flex items-center justify-between gap-4">
+            <p className="text-xs text-white/75 leading-relaxed">
+              AlgoViz stores your theme preference, sign-in session, and temporary
+              code drafts in this browser.
             </p>
-            <div className="kaggle-cookie-actions">
-              <button
-                className="kaggle-cookie-dismiss"
-                onClick={handleDismissCookie}
-              >
-                OK, Got it.
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={handleDismissCookie}
+              className="shrink-0 rounded-full bg-white text-black text-xs font-semibold px-3.5 py-1.5 hover:bg-white/90 transition-colors"
+            >
+              OK, Got it.
+            </button>
           </div>
         </aside>
       )}

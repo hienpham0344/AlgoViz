@@ -2,14 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/assets/algoviz-logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>AlgoViz - Algorithm Visualization Studio</title>
     <script>
       (function() {
         try {
           var saved = localStorage.getItem("algoviz-theme");
-          var theme = saved === "dark" ? "dark" : "light";
+          var theme = saved === "light" ? "light" : "dark";
           document.documentElement.setAttribute("data-theme", theme);
           document.documentElement.classList.toggle("dark", theme === "dark");
           document.documentElement.style.colorScheme = theme;

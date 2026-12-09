@@ -52,9 +52,15 @@
   width: 26px;
   height: 26px;
   border-radius: 6px;
-  background: rgba(32, 190, 255, 0.12);
-  color: #0083bf;
+  background: transparent;
   transition: transform 200ms cubic-bezier(.4, 0, .2, 1);
+}
+
+.av-brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
 .av-navigation-bar .av-brand:hover .av-brand-mark {

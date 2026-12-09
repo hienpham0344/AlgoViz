@@ -13,14 +13,14 @@ function getInitialTheme() {
   } catch {
     // ignore storage access errors
   }
-  return "light";
+  return "dark";
 }
 
 const DEFAULT_THEME_VALUE = {
-  theme: "light",
-  resolvedTheme: "light",
-  preference: "light",
-  isDark: false,
+  theme: "dark",
+  resolvedTheme: "dark",
+  preference: "dark",
+  isDark: true,
   toggleTheme: () => {},
   setTheme: () => {},
   setPreference: () => {},

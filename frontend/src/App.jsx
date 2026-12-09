@@ -171,6 +171,7 @@ function App() {
     pageContent = <AuthPage mode={route} onAuthenticated={handleAuthenticated} />;
   } else if (route === "landing" || (!route && !isAuthenticated)) {
     pageKey = "landing";
+    activeNav = "Landing";
     pageContent = <LandingPage isAuthenticated={isAuthenticated} userName={userName} />;
   } else if (
     route === "visualize" ||
