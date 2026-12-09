@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Clock, Code2, Lock, User } from "lucide-react";
+import { Clock, Lock, User } from "lucide-react";
 import { api, getToken } from "../services/api.js";
 import ThemeToggle from "./ThemeToggle.jsx";
 import "./components.css";
@@ -66,7 +66,7 @@ function NavigationBar({
       <div className="av-nav-left">
         <a className="av-brand" href="#problems" onClick={closeMenu}>
           <span className="av-brand-mark" aria-hidden="true">
-            <Code2 size={20} strokeWidth={2.2} />
+            <img src="/assets/algoviz-logo.png" alt="" className="av-brand-logo-img" />
           </span>
           <span className="av-brand-title">Algo<strong>Viz</strong></span>
         </a>
