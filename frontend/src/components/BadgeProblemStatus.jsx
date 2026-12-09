@@ -1,12 +1,15 @@
+import { Check, Circle, X } from "lucide-react";
+
 const STATUS_PRESENTATION = {
-  completed: { label: "Done", marker: "✓" },
-  incomplete: { label: "Incomplete", marker: "✗" },
-  "not-started": { label: "Not Started", marker: "○" },
+  completed: { label: "Done", Icon: Check },
+  incomplete: { label: "Incomplete", Icon: X },
+  "not-started": { label: "Not Started", Icon: Circle },
 };
 
 function BadgeProblemStatus({ status = "not-started", className = "" }) {
   const presentation =
     STATUS_PRESENTATION[status] ?? STATUS_PRESENTATION["not-started"];
+  const { Icon } = presentation;
 
   return (
     <span
@@ -14,7 +17,7 @@ function BadgeProblemStatus({ status = "not-started", className = "" }) {
       aria-label={presentation.label}
     >
       <span className="problem-progress-badge__marker" aria-hidden="true">
-        {presentation.marker}
+        <Icon size={12} strokeWidth={2.4} />
       </span>
       <strong>{presentation.label}</strong>
     </span>

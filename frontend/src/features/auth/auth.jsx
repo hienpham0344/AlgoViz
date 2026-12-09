@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AlertCircle, Code2, User } from "lucide-react";
 import ProgressView from "../../components/ProgressView.jsx";
 import { api } from "../../services/api.js";
 import "./auth.css";
@@ -67,20 +68,7 @@ function AuthPage({ mode = "login", onAuthenticated }) {
         <header className="auth-header">
           <a className="auth-brand" href="#problems" title="AlgoViz - Back to Problems">
             <span className="auth-brand-mark" aria-hidden="true">
-              <svg
-                width="22"
-                height="22"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <polyline points="16 18 22 12 16 6" />
-                <polyline points="8 6 2 12 8 18" />
-                <line x1="12" y1="2" x2="12" y2="22" strokeDasharray="3 3" opacity="0.6" />
-              </svg>
+              <Code2 size={22} strokeWidth={2.2} />
             </span>
             <span className="auth-brand-title">
               Algo<strong>Viz</strong>
@@ -173,22 +161,7 @@ function AuthPage({ mode = "login", onAuthenticated }) {
 
             {error && (
               <div className="auth-error-banner" role="alert">
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="auth-error-icon"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="12" y1="8" x2="12" y2="12" />
-                  <line x1="12" y1="16" x2="12.01" y2="16" />
-                </svg>
+                <AlertCircle size={16} strokeWidth={2} className="auth-error-icon" aria-hidden="true" />
                 <span>{error}</span>
               </div>
             )}
@@ -214,20 +187,7 @@ function AuthPage({ mode = "login", onAuthenticated }) {
               className="auth-btn auth-btn--guest"
               onClick={handleGuestLogin}
             >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                <circle cx="12" cy="7" r="4" />
-              </svg>
+              <User size={16} strokeWidth={2} aria-hidden="true" />
               <span>Browse as Guest</span>
             </button>
           </form>

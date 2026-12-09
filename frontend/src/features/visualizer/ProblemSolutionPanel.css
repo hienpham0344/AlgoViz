@@ -1050,3 +1050,245 @@
     max-height: 380px;
   }
 }
+
+[data-theme="dark"] .problem-solution-panel {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .solution-runtime-summary,
+[data-theme="dark"] .scope-variables-box,
+[data-theme="dark"] .scope-result-box,
+[data-theme="dark"] .stage-resizer-height,
+[data-theme="dark"] .solution-runtime-code__header,
+[data-theme="dark"] .solution-runtime-statement {
+  background: var(--bg-app);
+  border-color: var(--border-muted);
+}
+
+[data-theme="dark"] .solution-summary-name,
+[data-theme="dark"] .scope-var-name,
+[data-theme="dark"] .result-found-formula,
+[data-theme="dark"] .array-cell-box .cell-val,
+[data-theme="dark"] .array-cell-box.is-color-default .cell-val,
+[data-theme="dark"] .solution-hashmap-pill,
+[data-theme="dark"] .solution-count-cell strong,
+[data-theme="dark"] .array-action-pill,
+[data-theme="dark"] .smooth-vis-scalar-chip strong,
+[data-theme="dark"] .solution-runtime-code__header,
+[data-theme="dark"] .solution-runtime-statement code {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .complexity-tag,
+[data-theme="dark"] .solution-select-label select,
+[data-theme="dark"] .smooth-vis-refcode-btn,
+[data-theme="dark"] .scope-var-card,
+[data-theme="dark"] .smooth-vis-zoom-group,
+[data-theme="dark"] .array-cell-box.is-color-default,
+[data-theme="dark"] .solution-hashmap-pill,
+[data-theme="dark"] .solution-count-cell,
+[data-theme="dark"] .array-action-pill,
+[data-theme="dark"] .smooth-vis-scalar-chip,
+[data-theme="dark"] .solution-runtime-code__header button {
+  background: var(--bg-surface-raised);
+  border-color: var(--border-muted);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .solution-select-label,
+[data-theme="dark"] .scope-variables-box__header,
+[data-theme="dark"] .scope-empty-hint,
+[data-theme="dark"] .scope-result-box__header,
+[data-theme="dark"] .result-pending-details,
+[data-theme="dark"] .result-found-print,
+[data-theme="dark"] .smooth-vis-zoom-btn,
+[data-theme="dark"] .array-cell-box .cell-idx,
+[data-theme="dark"] .solution-hashmap-card__header,
+[data-theme="dark"] .solution-counts-card__header,
+[data-theme="dark"] .solution-count-cell small,
+[data-theme="dark"] .smooth-vis-scalar-chips__title,
+[data-theme="dark"] .smooth-vis-scalar-chip small {
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .complexity-tag strong,
+[data-theme="dark"] .scope-var-val,
+[data-theme="dark"] .array-pointer-marker b,
+[data-theme="dark"] .array-pointer-marker span,
+[data-theme="dark"] .solution-runtime-statement strong {
+  color: var(--accent-cyan);
+}
+
+[data-theme="dark"] .smooth-vis-refcode-btn:hover,
+[data-theme="dark"] .smooth-vis-zoom-btn:hover,
+[data-theme="dark"] .solution-runtime-code__header button:hover,
+[data-theme="dark"] .stage-resizer-height:hover {
+  background: var(--bg-surface-active);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .smooth-vis-refcode-btn.is-active {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.5);
+  color: var(--accent-cyan);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.22);
+}
+
+[data-theme="dark"] .problem-solution-execution {
+  --resizable-background: var(--bg-surface);
+  --resizable-border: var(--border-muted);
+}
+
+[data-theme="dark"] .array-stage-board,
+[data-theme="dark"] .solution-hashmap-card,
+[data-theme="dark"] .solution-counts-card,
+[data-theme="dark"] .smooth-vis-scalar-chips,
+[data-theme="dark"] .solution-runtime-code {
+  background: var(--bg-surface);
+  border-color: var(--border-muted);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .scope-count,
+[data-theme="dark"] .scope-var-badge--update {
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--accent-cyan);
+  border-color: rgba(56, 189, 248, 0.3);
+}
+
+[data-theme="dark"] .scope-var-badge {
+  background: rgba(251, 191, 36, 0.14);
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.3);
+}
+
+[data-theme="dark"] .scope-var-card.is-newly-created {
+  background: rgba(251, 191, 36, 0.14);
+  border-color: #fbbf24;
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.25);
+}
+
+[data-theme="dark"] .scope-var-card.is-value-changed {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+}
+
+[data-theme="dark"] .result-status-tag--pending {
+  background: var(--bg-surface-active);
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .scope-result-box--found,
+[data-theme="dark"] .array-action-pill--matched,
+[data-theme="dark"] .smooth-vis-scalar-chip.has-changed {
+  background: rgba(74, 222, 128, 0.14) !important;
+  border-color: var(--diff-easy) !important;
+  box-shadow: 0 0 16px rgba(74, 222, 128, 0.24) !important;
+}
+
+[data-theme="dark"] .result-status-tag--found,
+[data-theme="dark"] .result-found-value small,
+[data-theme="dark"] .result-found-value strong,
+[data-theme="dark"] .result-found-print code,
+[data-theme="dark"] .array-action-pill--matched span,
+[data-theme="dark"] .smooth-vis-scalar-chip.has-changed strong {
+  color: var(--diff-easy) !important;
+}
+
+[data-theme="dark"] .result-found-formula {
+  background: var(--bg-surface-raised);
+  border-color: var(--border-muted);
+}
+
+[data-theme="dark"] .resizer-handle-pill,
+[data-theme="dark"] .stage-array-scroll-wrapper::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+}
+
+[data-theme="dark"] .stage-array-scroll-wrapper::-webkit-scrollbar-track {
+  background: var(--bg-surface);
+}
+
+[data-theme="dark"] .array-cell-box.is-color-cyan,
+[data-theme="dark"] .solution-hashmap-pill.is-active {
+  background: rgba(56, 189, 248, 0.16) !important;
+  border-color: var(--accent-cyan) !important;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.3) !important;
+}
+
+[data-theme="dark"] .array-cell-box.is-color-cyan .cell-val,
+[data-theme="dark"] .array-cell-box.is-color-cyan .cell-idx,
+[data-theme="dark"] .solution-hashmap-pill.is-active {
+  color: #bae6fd !important;
+}
+
+[data-theme="dark"] .array-cell-box.is-color-purple {
+  background: rgba(168, 85, 247, 0.18) !important;
+  border-color: var(--accent-purple) !important;
+  box-shadow: 0 0 16px rgba(168, 85, 247, 0.28) !important;
+}
+
+[data-theme="dark"] .array-cell-box.is-color-purple .cell-val,
+[data-theme="dark"] .array-cell-box.is-color-purple .cell-idx,
+[data-theme="dark"] .array-pointer-marker--purple b,
+[data-theme="dark"] .array-pointer-marker--purple span {
+  color: #e9d5ff !important;
+}
+
+[data-theme="dark"] .array-cell-box.is-color-amber {
+  background: rgba(251, 191, 36, 0.16) !important;
+  border-color: #fbbf24 !important;
+  box-shadow: 0 0 16px rgba(251, 191, 36, 0.28) !important;
+}
+
+[data-theme="dark"] .array-cell-box.is-color-amber .cell-val,
+[data-theme="dark"] .array-cell-box.is-color-amber .cell-idx,
+[data-theme="dark"] .array-pointer-marker--amber b,
+[data-theme="dark"] .array-pointer-marker--amber span {
+  color: #fde68a !important;
+}
+
+[data-theme="dark"] .array-cell-box.is-color-sorted,
+[data-theme="dark"] .array-cell-box.is-color-matched,
+[data-theme="dark"] .solution-hashmap-pill.is-added,
+[data-theme="dark"] .solution-hashmap-pill.is-matched,
+[data-theme="dark"] .solution-count-cell.is-active {
+  background: rgba(74, 222, 128, 0.16) !important;
+  border-color: var(--diff-easy) !important;
+  box-shadow: 0 0 16px rgba(74, 222, 128, 0.3) !important;
+}
+
+[data-theme="dark"] .array-cell-box.is-color-sorted .cell-val,
+[data-theme="dark"] .array-cell-box.is-color-matched .cell-val,
+[data-theme="dark"] .array-cell-box.is-color-sorted .cell-idx,
+[data-theme="dark"] .array-cell-box.is-color-matched .cell-idx,
+[data-theme="dark"] .solution-hashmap-pill.is-added,
+[data-theme="dark"] .solution-hashmap-pill.is-matched,
+[data-theme="dark"] .solution-count-cell.is-active {
+  color: #bbf7d0 !important;
+}
+
+[data-theme="dark"] .solution-source-lines {
+  background: #0d1117;
+  color: #e6edf3;
+}
+
+[data-theme="dark"] .solution-source-line > span {
+  background: #131822;
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .solution-source-line.is-active {
+  background: rgba(56, 189, 248, 0.14) !important;
+  box-shadow: inset 4px 0 var(--accent-cyan), inset 0 0 14px rgba(56, 189, 248, 0.16) !important;
+}
+
+[data-theme="dark"] .solution-source-line.is-active > span {
+  background: var(--accent-cyan);
+  color: var(--text-inverse);
+}
+
+[data-theme="dark"] .solution-source-line.is-active code {
+  color: #e0f2fe;
+}

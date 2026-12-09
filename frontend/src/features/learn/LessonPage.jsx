@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { AlertTriangle, Bookmark, Check, Clock, Code2, Lightbulb, Play, RotateCcw, Sparkles, Target, X, Zap } from "lucide-react";
 import { api } from "../../services/api.js";
 import { languageKey } from "../../services/submissions.js";
 import { COURSES } from "./coursesData.js";
@@ -206,10 +207,10 @@ export default function LessonPage({
               <span className={`lesson-badge-diff diff--${currentCourse.difficulty.toLowerCase()}`}>
                 {currentCourse.difficulty}
               </span>
-              <span className="lesson-badge-meta">⏱ {lessonData.duration}</span>
+              <span className="lesson-badge-meta"><Clock size={12} strokeWidth={2.2} aria-hidden="true" style={{ verticalAlign: "-2px", marginRight: 4 }} />{lessonData.duration}</span>
               {isCompleted ? (
                 <span className="lesson-status-tag is-done">
-                  ✓ Completed
+                  <Check size={12} strokeWidth={2.5} aria-hidden="true" style={{ verticalAlign: "-2px", marginRight: 4 }} />Completed
                 </span>
               ) : (
                 <span className="lesson-status-tag is-pending">
@@ -232,7 +233,7 @@ export default function LessonPage({
                 onClick={toggleCompleted}
                 disabled={savingProgress || progressLoading || Boolean(progressError)}
               >
-                {savingProgress ? <ProgressView size="sm" label="Saving…" /> : !isAuthenticated ? "Sign in to save progress" : isCompleted ? "✓ Completed" : "Mark as Complete"}
+                {savingProgress ? <ProgressView size="sm" label="Saving…" /> : !isAuthenticated ? "Sign in to save progress" : isCompleted ? <><Check size={13} strokeWidth={2.5} aria-hidden="true" style={{ marginRight: 4 }} />Completed</> : "Mark as Complete"}
               </button>
             </div>
           </div>
@@ -263,7 +264,7 @@ export default function LessonPage({
                       if (para.startsWith(">")) {
                         return (
                           <blockquote key={pIdx} className="markdown-callout">
-                            <span className="callout-symbol">💡</span>
+                            <span className="callout-symbol"><Lightbulb size={16} strokeWidth={2.2} aria-hidden="true" /></span>
                             <div>
                               {para
                                 .replace(/^>\s*/, "")
@@ -353,17 +354,7 @@ export default function LessonPage({
                   <div className="code-cell-toolbar">
                     <div className="code-cell-tag-group">
                       <span className="code-lang-pill">
-                        <svg
-                          width="14"
-                          height="14"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                        >
-                          <polyline points="16 18 22 12 16 6" />
-                          <polyline points="8 6 2 12 8 18" />
-                        </svg>
+                        <Code2 size={14} strokeWidth={2} aria-hidden="true" />
                         {lessonData.codeSandbox.language || "Python 3.12"}
                       </span>
                       <span className="code-sandbox-desc">
@@ -378,17 +369,7 @@ export default function LessonPage({
                         onClick={handleResetCode}
                         title="Reset code to original starter"
                       >
-                        <svg
-                          width="13"
-                          height="13"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                        >
-                          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                          <path d="M3 3v5h5" />
-                        </svg>
+                        <RotateCcw size={13} strokeWidth={2} aria-hidden="true" />
                         <span>Reset</span>
                       </button>
 
@@ -405,14 +386,7 @@ export default function LessonPage({
                           </>
                         ) : (
                           <>
-                            <svg
-                              width="13"
-                              height="13"
-                              viewBox="0 0 24 24"
-                              fill="currentColor"
-                            >
-                              <polygon points="5 3 19 12 5 21 5 3" />
-                            </svg>
+                            <Play size={13} fill="currentColor" aria-hidden="true" />
                             <span>Run Cell</span>
                           </>
                         )}
@@ -467,7 +441,7 @@ export default function LessonPage({
             {lessonData.quizzes && lessonData.quizzes.length > 0 && (
               <section className="notebook-cell notebook-quiz-cell" id="quiz">
                 <div className="notebook-cell-gutter">
-                  <span className="gutter-icon">🎯</span>
+                  <span className="gutter-icon"><Target size={16} strokeWidth={2} aria-hidden="true" /></span>
                 </div>
 
                 <div className="notebook-cell-content">
@@ -521,10 +495,10 @@ export default function LessonPage({
                                   </span>
                                   <span className="quiz-option-label">{option}</span>
                                   {isAnswered && optIdx === quiz.correctIndex && (
-                                    <span className="quiz-feedback-glyph is-correct">✓</span>
+                                    <span className="quiz-feedback-glyph is-correct"><Check size={14} strokeWidth={2.5} aria-hidden="true" /></span>
                                   )}
                                   {isAnswered && isThisSelected && !isCorrect && (
-                                    <span className="quiz-feedback-glyph is-wrong">✕</span>
+                                    <span className="quiz-feedback-glyph is-wrong"><X size={14} strokeWidth={2.5} aria-hidden="true" /></span>
                                   )}
                                 </button>
                               );
@@ -536,7 +510,7 @@ export default function LessonPage({
                               className={`quiz-explanation-box ${isCorrect ? "is-correct" : "is-wrong"}`}
                             >
                               <div className="explanation-title">
-                                {isCorrect ? "✓ Correct!" : "⚠️ Not quite — Try again:"}
+                                {isCorrect ? <><Check size={13} strokeWidth={2.5} aria-hidden="true" style={{ verticalAlign: "-2px", marginRight: 4 }} />Correct!</> : <><AlertTriangle size={13} strokeWidth={2.2} aria-hidden="true" style={{ verticalAlign: "-2px", marginRight: 4 }} />Not quite — Try again:</>}
                               </div>
                               <p className="explanation-text">{quiz.explanation}</p>
                             </div>
@@ -553,7 +527,7 @@ export default function LessonPage({
             {lessonData.targetProblemId && (
               <section className="notebook-cell notebook-visualizer-bridge">
                 <div className="notebook-cell-gutter">
-                  <span className="gutter-icon">⚡</span>
+                  <span className="gutter-icon"><Zap size={16} strokeWidth={2} aria-hidden="true" /></span>
                 </div>
                 <div className="notebook-cell-content">
                   <div className="visualizer-bridge-card">
@@ -582,14 +556,14 @@ export default function LessonPage({
             {lessonData.keyTakeaways && (
               <section className="notebook-cell notebook-summary-cell">
                 <div className="notebook-cell-gutter">
-                  <span className="gutter-icon">📌</span>
+                  <span className="gutter-icon"><Bookmark size={16} strokeWidth={2} aria-hidden="true" /></span>
                 </div>
                 <div className="notebook-cell-content">
                   <h3 className="summary-heading">Summary &amp; Key Invariants</h3>
                   <ul className="summary-list">
                     {lessonData.keyTakeaways.map((item, idx) => (
                       <li key={idx} className="summary-item">
-                        <span className="summary-bullet">✦</span>
+                        <span className="summary-bullet"><Sparkles size={12} strokeWidth={2.2} aria-hidden="true" /></span>
                         <span>{item}</span>
                       </li>
                     ))}
@@ -635,7 +609,7 @@ export default function LessonPage({
                   onClick={toggleCompleted}
                 disabled={savingProgress || progressLoading || Boolean(progressError)}
                 >
-                  {savingProgress ? <ProgressView size="sm" label="Saving…" /> : !isAuthenticated ? "Sign in to save progress" : isCompleted ? "✓ Completed" : "Mark Lesson Completed"}
+                  {savingProgress ? <ProgressView size="sm" label="Saving…" /> : !isAuthenticated ? "Sign in to save progress" : isCompleted ? <><Check size={13} strokeWidth={2.5} aria-hidden="true" style={{ marginRight: 4 }} />Completed</> : "Mark Lesson Completed"}
                 </button>
               </div>
 
@@ -662,7 +636,7 @@ export default function LessonPage({
                       <span className="nav-sub">{currentCourse.progress === 100 ? "Course Complete!" : "End of course"}</span>
                       <span className="nav-title">View All Courses</span>
                     </div>
-                    <span className="nav-arrow">✓</span>
+                    <span className="nav-arrow">{currentCourse.progress === 100 ? <Check size={14} strokeWidth={2.5} aria-hidden="true" /> : "→"}</span>
                   </button>
                 )}
               </div>
@@ -694,7 +668,7 @@ export default function LessonPage({
                       >
                         <span className="sidebar-item-index">
                           {lesCompleted ? (
-                            <span className="done-check">✓</span>
+                            <span className="done-check"><Check size={12} strokeWidth={2.8} aria-hidden="true" /></span>
                           ) : (
                             idx + 1
                           )}

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from "react";
+import { Check, Copy, Maximize2, Minimize2, Pause, Play, RotateCcw, SkipBack, SkipForward, Zap } from "lucide-react";
 import {
   generateTwoSumHashMapTrace,
   generateTwoSumTwoPassTrace,
@@ -576,7 +577,7 @@ export default function AlgoMasterVisualizer({
       <div className="algomaster-header">
         <div className="algomaster-header__title-row">
           <div className="algomaster-badge">
-            <span className="algomaster-badge__icon">⚡</span>
+            <span className="algomaster-badge__icon"><Zap size={13} strokeWidth={2.4} aria-hidden="true" /></span>
             <span className="algomaster-badge__text">
               {hasLiveJavaTrace ? "Java Runtime Trace" : "Reference Illustration"}
             </span>
@@ -589,23 +590,11 @@ export default function AlgoMasterVisualizer({
               onClick={handleToggleFullscreen}
               title={isFullscreen ? "Exit Fullscreen (Esc)" : "Fullscreen"}
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                {isFullscreen ? (
-                  <>
-                    <polyline points="4 14 10 14 10 20" />
-                    <polyline points="20 10 14 10 14 4" />
-                    <line x1="14" y1="10" x2="21" y2="3" />
-                    <line x1="3" y1="21" x2="10" y2="14" />
-                  </>
-                ) : (
-                  <>
-                    <polyline points="15 3 21 3 21 9" />
-                    <polyline points="9 21 3 21 3 15" />
-                    <line x1="21" y1="3" x2="14" y2="10" />
-                    <line x1="3" y1="21" x2="10" y2="14" />
-                  </>
-                )}
-              </svg>
+              {isFullscreen ? (
+                <Minimize2 size={14} strokeWidth={2.2} aria-hidden="true" />
+              ) : (
+                <Maximize2 size={14} strokeWidth={2.2} aria-hidden="true" />
+              )}
             </button>
           </div>
         </div>
@@ -726,9 +715,7 @@ export default function AlgoMasterVisualizer({
         {/* 3. STEP EXPLANATION BANNER (Emerald Green Box like AlgoMaster) */}
         <div className="algomaster-step-banner">
           <div className="step-banner-icon">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
+            <Check size={16} strokeWidth={2.5} aria-hidden="true" />
           </div>
           <div className="step-banner-content">
             <span className="step-banner-label">
@@ -750,10 +737,7 @@ export default function AlgoMasterVisualizer({
               title="Reset execution"
               aria-label="Reset execution"
             >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="1 4 1 10 7 10" />
-                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
-              </svg>
+              <RotateCcw size={13} strokeWidth={2.4} aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -763,10 +747,7 @@ export default function AlgoMasterVisualizer({
               title="Step backward"
               aria-label="Step backward"
             >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                <polygon points="19 20 9 12 19 4 19 20" />
-                <line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-              </svg>
+              <SkipBack size={12} fill="currentColor" aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -775,16 +756,7 @@ export default function AlgoMasterVisualizer({
               title={isPlaying ? "Pause" : "Play"}
               aria-label={isPlaying ? "Pause" : "Play"}
             >
-              {isPlaying ? (
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
-                  <rect x="6" y="4" width="4" height="16" rx="1" />
-                  <rect x="14" y="4" width="4" height="16" rx="1" />
-                </svg>
-              ) : (
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
-                  <polygon points="6 4 20 12 6 20 6 4" />
-                </svg>
-              )}
+              {isPlaying ? <Pause size={13} fill="currentColor" aria-hidden="true" /> : <Play size={13} fill="currentColor" aria-hidden="true" />}
             </button>
             <button
               type="button"
@@ -794,10 +766,7 @@ export default function AlgoMasterVisualizer({
               title="Step forward"
               aria-label="Step forward"
             >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                <polygon points="5 4 15 12 5 20 5 4" />
-                <line x1="19" y1="19" x2="19" y2="5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-              </svg>
+              <SkipForward size={12} fill="currentColor" aria-hidden="true" />
             </button>
           </div>
 
@@ -868,10 +837,7 @@ export default function AlgoMasterVisualizer({
               onClick={handleCopyCode}
               title="Copy synchronized code snippet"
             >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-              </svg>
+              <Copy size={12} strokeWidth={2.2} aria-hidden="true" />
               <span>{copyFeedback ? "Copied!" : "Copy"}</span>
             </button>
           </div>

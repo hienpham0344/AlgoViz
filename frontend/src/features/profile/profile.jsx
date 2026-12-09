@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { BarChart3, CheckCircle2, Clock, LogOut, MapPin, Pencil, Share2, Target, User, Zap } from "lucide-react";
 import { ProgressView } from "../../components/index.js";
 import ApiState from "../../components/ApiState.jsx";
 import { api, getUserData } from "../../services/api.js";
@@ -9,18 +10,23 @@ import "./profile.css";
 function ProfileAvatar() {
   return (
     <div className="profile-developer-avatar" aria-hidden="true">
-      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
-        <circle cx="12" cy="8" r="4" />
-        <path d="M6 20v-2a6 6 0 0 1 12 0v2" />
-      </svg>
+      <User size={40} strokeWidth={1.75} />
     </div>
   );
 }
 
+const PROFILE_ICON_MAP = {
+  edit: Pencil,
+  share: Share2,
+  stats: BarChart3,
+  clock: Clock,
+  bolt: Zap,
+  check: CheckCircle2,
+};
+
 function ProfileIcon({ name }) {
-  return (
-    <span className={`profile-icon profile-icon--${name}`} aria-hidden="true" />
-  );
+  const Icon = PROFILE_ICON_MAP[name] || CheckCircle2;
+  return <Icon size={16} strokeWidth={2} aria-hidden="true" />;
 }
 
 function ProfileHeader({ profile, onEdit }) {
@@ -47,9 +53,9 @@ function ProfileHeader({ profile, onEdit }) {
               "Chưa có giới thiệu."}
           </p>
           <div className="profile-badges">
-            <span>📍 {profile?.location || "Chưa cập nhật"}</span>
-            <span>⚡ {`${profile?.points ?? 0} points`}</span>
-            <span>🎯 Target: {profile?.target || "Chưa cập nhật"}</span>
+            <span><MapPin size={12} strokeWidth={2} aria-hidden="true" /> {profile?.location || "Chưa cập nhật"}</span>
+            <span><Zap size={12} strokeWidth={2} aria-hidden="true" /> {`${profile?.points ?? 0} points`}</span>
+            <span><Target size={12} strokeWidth={2} aria-hidden="true" /> Target: {profile?.target || "Chưa cập nhật"}</span>
           </div>
         </div>
       </div>
@@ -70,11 +76,7 @@ function ProfileHeader({ profile, onEdit }) {
           }}
           title="Sign out of your account"
         >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-            <polyline points="16 17 21 12 16 7" />
-            <line x1="21" y1="12" x2="9" y2="12" />
-          </svg>
+          <LogOut size={15} strokeWidth={2} aria-hidden="true" />
           Logout
         </button>
       </div>
@@ -180,7 +182,12 @@ export default function ProfilePage() {
   }, []);
   useEffect(() => {
     let active = true;
-    Promise.all([api.getProfile(), api.getSubmissionHistory(), api.getProblems()]).then(([user, history, catalog]) => {
+    const forceRefresh = reloadKey > 0;
+    Promise.all([
+      api.getProfile({ force: forceRefresh }),
+      api.getSubmissionHistory({ force: forceRefresh }),
+      api.getProblems("", "", { force: forceRefresh }),
+    ]).then(([user, history, catalog]) => {
       const problemList = Array.isArray(catalog) ? catalog : Array.isArray(catalog?.content) ? catalog.content : null;
       if (!user?.id || !Array.isArray(history) || !problemList) throw new Error("Invalid profile response.");
       if (active) {

@@ -35,23 +35,38 @@ public class LegacyProblemService {
     private final ProblemMapper problemMapper;
 
     @Transactional(readOnly = true)
-    @org.springframework.cache.annotation.Cacheable(value = com.aisc.algoviz.config.CacheConfig.PROBLEMS_LIST_CACHE, key = "{#difficulty, #category}")
+    @org.springframework.cache.annotation.Cacheable(
+            value = com.aisc.algoviz.config.CacheConfig.PROBLEMS_LIST_CACHE,
+            key = "{#difficulty == null || #difficulty.isBlank() ? null : #difficulty.trim().toLowerCase(T(java.util.Locale).ROOT), "
+                    + "#category == null || #category.isBlank() ? null : #category.trim().toLowerCase(T(java.util.Locale).ROOT)}",
+            sync = true
+    )
     public List<ProblemDto> getAllProblems(String difficulty, String category) {
-        List<LegacyProblem> problems;
-        if (difficulty != null && category != null) {
-            problems = legacyProblemRepository.findByDifficultyAndCategory(difficulty, category);
-        } else if (difficulty != null) {
-            problems = legacyProblemRepository.findByDifficulty(difficulty);
-        } else if (category != null) {
-            problems = legacyProblemRepository.findByCategory(category);
+        String normalizedDifficulty = normalizeFilter(difficulty);
+        String normalizedCategory = normalizeFilter(category);
+
+        List<LegacyProblemRepository.ProblemSummaryProjection> summaries;
+        if (normalizedDifficulty != null && normalizedCategory != null) {
+            summaries = legacyProblemRepository.findProblemSummariesByDifficultyAndCategory(normalizedDifficulty, normalizedCategory);
+        } else if (normalizedDifficulty != null) {
+            summaries = legacyProblemRepository.findProblemSummariesByDifficulty(normalizedDifficulty);
+        } else if (normalizedCategory != null) {
+            summaries = legacyProblemRepository.findProblemSummariesByCategory(normalizedCategory);
         } else {
-            problems = legacyProblemRepository.findAll();
+            summaries = legacyProblemRepository.findAllProblemSummaries();
         }
 
         Map<Long, ProblemSubmissionStats> statsMap = loadSubmissionStatsMap();
-        return problems.stream()
-                .map(p -> mapToDto(p, statsMap.get(p.getId())))
+        return summaries.stream()
+                .map(p -> mapSummaryToDto(p, statsMap.get(p.getId())))
                 .collect(Collectors.toList());
+    }
+
+    private String normalizeFilter(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return value.trim();
     }
 
     @Transactional(readOnly = true)
@@ -99,10 +114,42 @@ public class LegacyProblemService {
         }
     }
 
+    private ProblemDto mapSummaryToDto(LegacyProblemRepository.ProblemSummaryProjection problem, ProblemSubmissionStats stats) {
+        return buildProblemDto(
+                problem.getId(),
+                problem.getLeetcodeId(),
+                problem.getTitle(),
+                problem.getCategory(),
+                problem.getDifficulty(),
+                problem.getShortDescription(),
+                stats
+        );
+    }
+
     private ProblemDto mapToDto(LegacyProblem problem, ProblemSubmissionStats stats) {
-        String shortDesc = problem.getDescription() != null && problem.getDescription().length() > 100
-                ? problem.getDescription().substring(0, 100) + "..."
-                : problem.getDescription();
+        return buildProblemDto(
+                problem.getId(),
+                problem.getLeetcodeId(),
+                problem.getTitle(),
+                problem.getCategory(),
+                problem.getDifficulty(),
+                problem.getDescription(),
+                stats
+        );
+    }
+
+    private ProblemDto buildProblemDto(
+            Long internalId,
+            Integer leetcodeId,
+            String title,
+            String category,
+            String difficulty,
+            String rawDescription,
+            ProblemSubmissionStats stats
+    ) {
+        String shortDesc = rawDescription != null && rawDescription.length() > 100
+                ? rawDescription.substring(0, 100) + "..."
+                : rawDescription;
 
         Double acceptance;
         if (stats != null && stats.getTotalCount() != null && stats.getTotalCount() > 0) {
@@ -114,11 +161,11 @@ public class LegacyProblemService {
         }
 
         return ProblemDto.builder()
-                .id(problem.getLeetcodeId() != null ? problem.getLeetcodeId().longValue() : problem.getId())
-                .leetcodeId(problem.getLeetcodeId())
-                .title(problem.getTitle())
-                .category(problem.getCategory())
-                .difficulty(problem.getDifficulty())
+                .id(leetcodeId != null ? leetcodeId.longValue() : internalId)
+                .leetcodeId(leetcodeId)
+                .title(title)
+                .category(category)
+                .difficulty(difficulty)
                 .shortDescription(shortDesc)
                 .acceptanceRate(acceptance)
                 .build();

@@ -66,11 +66,28 @@ class LegacyProblemServiceTest {
                 .build();
     }
 
+    private LegacyProblemRepository.ProblemSummaryProjection summaryProjection(
+            Long id,
+            Integer leetcodeId,
+            String title,
+            String difficulty,
+            String category,
+            String description
+    ) {
+        return new LegacyProblemRepository.ProblemSummaryProjection() {
+            @Override public Long getId() { return id; }
+            @Override public Integer getLeetcodeId() { return leetcodeId; }
+            @Override public String getTitle() { return title; }
+            @Override public String getCategory() { return category; }
+            @Override public String getDifficulty() { return difficulty; }
+            @Override public String getShortDescription() { return description; }
+        };
+    }
+
     @Test
     void publicIdsUseLeetcodeIdsConsistently() {
-        sampleProblem.setId(3L);
-        sampleProblem.setLeetcodeId(704);
-        when(legacyProblemRepository.findAll()).thenReturn(List.of(sampleProblem));
+        when(legacyProblemRepository.findAllProblemSummaries()).thenReturn(List.of(
+                summaryProjection(3L, 704, "Binary Search", "Easy", "Binary Search", "Search target")));
         assertEquals(704L, legacyProblemService.getAllProblems(null, null).get(0).getId());
     }
 
@@ -85,7 +102,9 @@ class LegacyProblemServiceTest {
     @Test
     @DisplayName("Should return all problems when no filter is provided and compute acceptance in O(1)")
     void testGetAllProblemsNoFilter() {
-        when(legacyProblemRepository.findAll()).thenReturn(List.of(sampleProblem));
+        String longDesc = "A".repeat(105);
+        when(legacyProblemRepository.findAllProblemSummaries()).thenReturn(List.of(
+                summaryProjection(1L, null, "Two Sum", "Easy", "Arrays", longDesc)));
         ProblemSubmissionStats stats = new ProblemSubmissionStats() {
             @Override public Long getProblemId() { return 1L; }
             @Override public Long getTotalCount() { return 10L; }
@@ -99,18 +118,20 @@ class LegacyProblemServiceTest {
         assertEquals(1, result.size());
         assertEquals("Two Sum", result.get(0).getTitle());
         assertEquals(60.0, result.get(0).getAcceptanceRate());
+        assertEquals("A".repeat(100) + "...", result.get(0).getShortDescription());
     }
 
     @Test
     @DisplayName("Should filter problems by difficulty")
     void testGetProblemsByDifficulty() {
-        when(legacyProblemRepository.findByDifficulty("Easy")).thenReturn(List.of(sampleProblem));
+        when(legacyProblemRepository.findProblemSummariesByDifficulty("Easy")).thenReturn(List.of(
+                summaryProjection(1L, null, "Two Sum", "Easy", "Arrays", "Two Sum problem description")));
         when(submissionRepository.findSubmissionStatsGroupedByProblem()).thenReturn(Collections.emptyList());
 
         List<ProblemDto> result = legacyProblemService.getAllProblems("Easy", null);
 
         assertEquals(1, result.size());
-        verify(legacyProblemRepository, times(1)).findByDifficulty("Easy");
+        verify(legacyProblemRepository, times(1)).findProblemSummariesByDifficulty("Easy");
     }
 
     @Test
@@ -150,5 +171,21 @@ class LegacyProblemServiceTest {
 
         AppException ex = assertThrows(AppException.class, () -> legacyProblemService.getProblemById(999L));
         assertEquals(ProblemErrorCode.PROBLEM_NOT_FOUND, ex.getErrorCode());
+    }
+
+    @Test
+    @DisplayName("Should treat blank filter strings as null and handle null description")
+    void testGetAllProblemsBlankFiltersAndNullDescription() {
+        when(legacyProblemRepository.findAllProblemSummaries()).thenReturn(List.of(
+                summaryProjection(2L, 2, "Add Two Numbers", "Medium", "Linked List", null)));
+        when(submissionRepository.findSubmissionStatsGroupedByProblem()).thenReturn(Collections.emptyList());
+
+        List<ProblemDto> result = legacyProblemService.getAllProblems("   ", "");
+
+        assertEquals(1, result.size());
+        assertNull(result.get(0).getShortDescription());
+        verify(legacyProblemRepository, times(1)).findAllProblemSummaries();
+        verify(legacyProblemRepository, never()).findProblemSummariesByDifficulty(anyString());
+        verify(legacyProblemRepository, never()).findProblemSummariesByCategory(anyString());
     }
 }

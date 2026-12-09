@@ -1,4 +1,5 @@
 import { useState, useCallback } from "react";
+import { Copy, Maximize2, Minimize2, Monitor, Play, RotateCcw, Terminal } from "lucide-react";
 import { ProgressView, CustomSelect } from "../../components/index.js";
 import UserCodeVisualizer from "../problems/UserCodeVisualizer.jsx";
 import { fetchExecutionTrace } from "../../services/astApi.js";
@@ -208,10 +209,7 @@ function EditorToolbar({
             title="Copy code"
             onClick={onCopy}
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-            </svg>
+            <Copy size={14} strokeWidth={2} aria-hidden="true" />
           </button>
           <button
             className="analyze-utility-button"
@@ -220,10 +218,7 @@ function EditorToolbar({
             title="Reset code"
             onClick={onReset}
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-              <path d="M3 3v5h5" />
-            </svg>
+            <RotateCcw size={14} strokeWidth={2} aria-hidden="true" />
           </button>
           <button
             className="analyze-utility-button"
@@ -232,9 +227,11 @@ function EditorToolbar({
             title={isFullscreen ? "Exit fullscreen editor" : "Expand editor"}
             onClick={onToggleFullscreen}
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
-            </svg>
+            {isFullscreen ? (
+              <Minimize2 size={14} strokeWidth={2} aria-hidden="true" />
+            ) : (
+              <Maximize2 size={14} strokeWidth={2} aria-hidden="true" />
+            )}
           </button>
         </div>
 
@@ -246,9 +243,7 @@ function EditorToolbar({
           title="Bắt đầu chạy mã và trực quan hóa (Ctrl + Enter)"
         >
           {executionState === "running" ? <ProgressView size="sm" label="Đang chạy…" /> : <>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M8 5v14l11-7z" />
-            </svg><span>Bắt đầu</span>
+            <Play size={13} fill="currentColor" aria-hidden="true" /><span>Bắt đầu</span>
           </>}
           <kbd className="analyze-toolbar-kbd">Ctrl ↵</kbd>
         </button>
@@ -344,10 +339,7 @@ function EditorActions({ executionState, onRun, onReset }) {
         onClick={onReset}
         title="Reset starter template"
       >
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-          <path d="M3 3v5h5" />
-        </svg>
+        <RotateCcw size={13} strokeWidth={2} aria-hidden="true" />
         Reset
       </button>
       <button
@@ -357,9 +349,7 @@ function EditorActions({ executionState, onRun, onReset }) {
         disabled={executionState === "running"}
         title="Run code and generate interactive visualizer (Ctrl + Enter)"
       >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M8 5v14l11-7z" />
-        </svg>
+        <Play size={14} fill="currentColor" aria-hidden="true" />
         {executionState === "running" ? "Executing..." : "Run Code & Visualize"}
       </button>
     </div>
@@ -495,16 +485,6 @@ function ExecutionConsole({ logs, isOpen, onToggle, onClear, executionState, exe
     }
   };
 
-  const toggleSizePreset = () => {
-    const nextHeight = consoleHeight >= 220 ? 135 : 260;
-    setConsoleHeight(nextHeight);
-    try {
-      localStorage.setItem("algoviz-analyze-console-height", String(nextHeight));
-    } catch {
-      /* ignore storage restrictions */
-    }
-  };
-
   return (
     <section
       className={`analyze-console-drawer ${isOpen ? "is-open" : "is-collapsed"} ${isDragging ? "is-dragging" : ""}`}
@@ -528,19 +508,11 @@ function ExecutionConsole({ logs, isOpen, onToggle, onClear, executionState, exe
 
       <header className="analyze-console-header" onClick={onToggle}>
         <div className="analyze-console-title">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <polyline points="4 17 10 11 4 5" />
-            <line x1="12" y1="19" x2="20" y2="19" />
-          </svg>
+          <Terminal size={14} strokeWidth={2} aria-hidden="true" />
           <strong>Console Output &amp; Telemetry</strong>
           <span className={`analyze-console-badge analyze-console-badge--${executionState}`}>
             {executionState === "running" ? "RUNNING" : executionState === "failed" ? "FAILED" : executionState === "passed" ? `${executionResult?.status || "COMPLETE"}${executionResult?.executionTimeMs == null ? "" : ` (${executionResult.executionTimeMs}ms)`}` : "READY"}
           </span>
-          {isOpen && (
-            <span className="analyze-console-height-hint" title="Độ cao console hiện tại">
-              {consoleHeight}px
-            </span>
-          )}
         </div>
         <div className="analyze-console-controls" onClick={(e) => e.stopPropagation()}>
           <button
@@ -551,16 +523,6 @@ function ExecutionConsole({ logs, isOpen, onToggle, onClear, executionState, exe
           >
             Clear
           </button>
-          {isOpen && (
-            <button
-              className="analyze-console-btn analyze-console-btn--preset"
-              type="button"
-              onClick={toggleSizePreset}
-              title={consoleHeight >= 220 ? "Thu nhỏ Console" : "Phóng to Console"}
-            >
-              {consoleHeight >= 220 ? "⤓ Thu gọn" : "⤢ Phóng to"}
-            </button>
-          )}
           <button
             className="analyze-console-btn"
             type="button"
@@ -604,11 +566,7 @@ function ExecutionVisualizerStudio({
       <header className="analyze-vis-studio-header">
         <div className="analyze-vis-studio-title-group">
           <div className="analyze-vis-icon-wrap" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
-              <line x1="8" y1="21" x2="16" y2="21" />
-              <line x1="12" y1="17" x2="12" y2="21" />
-            </svg>
+            <Monitor size={16} strokeWidth={2} />
           </div>
           <div>
             <h2>Algorithm Visualizer Studio</h2>

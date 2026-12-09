@@ -88,6 +88,7 @@
 
 [data-theme="dark"] .av-nav-items a.is-active::after {
   background-color: #38bdf8;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
 }
 
 [data-theme="dark"] .av-user-stats {
@@ -132,39 +133,116 @@
   border-top-color: #242938;
 }
 
+[data-theme="dark"] .av-auth-btn--login {
+  color: var(--text-primary);
+  border-color: var(--border-muted);
+}
+
+[data-theme="dark"] .av-auth-btn--login:hover {
+  color: #ffffff;
+  background: var(--bg-surface-raised);
+  border-color: var(--accent-cyan);
+}
+
+[data-theme="dark"] .av-auth-btn--register {
+  color: var(--text-inverse);
+  background: var(--accent-cyan);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+}
+
+[data-theme="dark"] .av-auth-btn--register:hover {
+  background: #7dd3fc;
+  border-color: #7dd3fc;
+}
+
+[data-theme="dark"] .av-user-avatar-button {
+  background: var(--bg-surface-raised);
+  border-color: var(--border-muted);
+}
+
+[data-theme="dark"] .av-user-avatar-button:hover {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+}
+
+[data-theme="dark"] .av-user-avatar-initial {
+  color: var(--accent-cyan);
+}
+
+[data-theme="dark"] .av-menu-toggle {
+  background: var(--bg-surface-raised);
+  border-color: var(--border-muted);
+  color: var(--text-primary);
+}
+
+@media (max-width: 900px) {
+  [data-theme="dark"] .av-nav-items {
+    background: #151822;
+    border-bottom-color: #282d3d;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  }
+
+  [data-theme="dark"] .av-nav-items a.is-active {
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--accent-cyan);
+  }
+}
+
+[data-theme="dark"] .av-difficulty-easy,
+[data-theme="dark"] .av-state-completed {
+  color: var(--diff-easy);
+  background: var(--diff-easy-bg);
+}
+
+[data-theme="dark"] .av-difficulty-medium {
+  color: var(--diff-medium);
+  background: var(--diff-medium-bg);
+}
+
+[data-theme="dark"] .av-difficulty-hard {
+  color: var(--diff-hard);
+  background: var(--diff-hard-bg);
+}
+
+[data-theme="dark"] .av-state-in-progress {
+  color: var(--accent-cyan);
+  background: rgba(56, 189, 248, 0.14);
+}
+
+[data-theme="dark"] .av-state-not-started {
+  color: var(--text-secondary);
+  background: var(--bg-surface-active);
+}
+
 /* Problems Page Dark Mode */
-[data-theme="dark"] .problemset-layout,
-[data-theme="dark"] .problems-page-container {
+[data-theme="dark"] .problems-page,
+[data-theme="dark"] .problems-container {
   background-color: var(--bg-app);
+  color: var(--text-primary);
 }
 
 [data-theme="dark"] .problem-table-container,
-[data-theme="dark"] .problem-hero-banner,
-[data-theme="dark"] .problems-sidebar-column .sidebar-card,
-[data-theme="dark"] .card-container {
+[data-theme="dark"] .problemset-banner,
+[data-theme="dark"] .problems-sidebar-column .sidebar-card {
   background-color: var(--bg-surface);
   border-color: var(--border-muted);
 }
 
-[data-theme="dark"] .problem-row {
+[data-theme="dark"] .problem-table-row {
+  background-color: var(--bg-surface);
   border-bottom-color: var(--border-subtle);
 }
 
-[data-theme="dark"] .problem-row:hover {
+[data-theme="dark"] .problem-table-row:hover {
   background-color: var(--bg-surface-raised);
 }
 
-[data-theme="dark"] .problem-title-text {
+[data-theme="dark"] .problem-name-btn {
   color: var(--text-primary);
 }
 
-[data-theme="dark"] .topic-pill {
-  background: var(--bg-surface-raised);
-  border-color: var(--border-subtle);
-  color: var(--text-secondary);
-}
-
-[data-theme="dark"] .search-input-field,
+[data-theme="dark"] .filter-search-box input,
 [data-theme="dark"] .custom-select-trigger {
   background-color: var(--bg-surface-raised);
   border-color: var(--border-muted);

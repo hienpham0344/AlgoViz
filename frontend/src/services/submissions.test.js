@@ -45,3 +45,17 @@ test('a partial runtime trace cannot pass merely because stdout matches the expe
   assert.equal(result.passed,false);
   assert.equal(result.status,'Trace Limit Reached');
 });
+
+test("matches bracketed JSON array output against space-separated expected output", () => {
+  const fromJson = runResult({ status: "Success", output: "[0, 1]" }, "0 1");
+  assert.equal(fromJson.passed, true);
+  assert.equal(fromJson.status, "Passed");
+
+  const toJson = runResult({ status: "Success", output: "0 1" }, "[0, 1]");
+  assert.equal(toJson.passed, true);
+  assert.equal(toJson.status, "Passed");
+
+  const emptyVsEmptyArray = runResult({ status: "Success", output: "" }, "[]");
+  assert.equal(emptyVsEmptyArray.passed, false);
+  assert.equal(emptyVsEmptyArray.status, "Wrong Answer");
+});

@@ -12,7 +12,7 @@ export function useLearningProgress(isAuthenticated) {
     if (!authed) return undefined;
     let active = true;
     const currentKey = `auth:${reloadKey}`;
-    api.getLearningProgress().then((data) => {
+    api.getLearningProgress({ force: reloadKey > 0 }).then((data) => {
       if (!Array.isArray(data)) throw new Error("Invalid learning progress response.");
       if (active) setFetched({ key: currentKey, progress: data, error: "" });
     }).catch((cause) => {

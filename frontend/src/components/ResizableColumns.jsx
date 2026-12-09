@@ -1,4 +1,5 @@
 import { Children, useEffect, useId, useRef, useState } from "react";
+import { MoveHorizontal } from "lucide-react";
 import "./resizable-columns.css";
 
 export default function ResizableColumns({
@@ -171,9 +172,7 @@ export default function ResizableColumns({
           onKeyDown={handleKeyDown}
           onDoubleClick={() => setPrimaryShare(null)}
         >
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-            <path d="M4 12h16M8 8l-4 4 4 4m8-8 4 4-4 4" />
-          </svg>
+          <MoveHorizontal size={16} aria-hidden="true" />
         </button>
         <span id={hintId} className="sr-only">
           Kéo sang trái hoặc phải. Phím mũi tên để chỉnh, Shift để chỉnh nhanh,

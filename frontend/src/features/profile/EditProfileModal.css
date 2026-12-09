@@ -595,3 +595,146 @@
 .profile-form-field textarea { background: var(--bg-app); color: var(--text-primary); border-color: var(--border-muted); }
 .profile-modal-tab-btn { color: var(--text-secondary); }
 .profile-modal-tab-btn.is-active { color: var(--accent-primary-hover); }
+
+[data-theme="dark"] .profile-modal-backdrop {
+  background-color: rgba(5, 8, 15, 0.72);
+}
+
+[data-theme="dark"] .profile-modal-card {
+  background: var(--bg-surface);
+  border-color: rgba(56, 189, 248, 0.25);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 24px rgba(56, 189, 248, 0.1);
+}
+
+[data-theme="dark"] .profile-modal-close-btn {
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .profile-modal-close-btn:hover {
+  background: var(--bg-surface-active);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .profile-modal-tabs {
+  background: var(--bg-app);
+  border-bottom-color: var(--border-subtle);
+}
+
+[data-theme="dark"] .profile-modal-tab-btn:hover {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .profile-modal-tab-btn.is-active {
+  background: var(--bg-surface-raised);
+  color: var(--accent-cyan);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.16);
+}
+
+[data-theme="dark"] .profile-modal-pill-tag.is-safe,
+[data-theme="dark"] .profile-status-badge.is-active,
+[data-theme="dark"] .profile-session-tag {
+  background: var(--diff-easy-bg);
+  color: var(--diff-easy);
+}
+
+[data-theme="dark"] .profile-status-badge.is-inactive {
+  background: var(--bg-surface-active);
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .profile-modal-toast--success {
+  background: rgba(74, 222, 128, 0.12);
+  border: 1px solid rgba(74, 222, 128, 0.3);
+  color: var(--diff-easy);
+}
+
+[data-theme="dark"] .profile-modal-toast--error {
+  background: rgba(248, 113, 113, 0.12);
+  border: 1px solid rgba(248, 113, 113, 0.3);
+  color: var(--diff-hard);
+}
+
+[data-theme="dark"] .profile-avatar-preview-row,
+[data-theme="dark"] .profile-session-item {
+  background: var(--bg-surface-raised);
+  border-color: var(--border-muted);
+}
+
+[data-theme="dark"] .profile-session-item.is-current {
+  background: rgba(74, 222, 128, 0.08);
+  border-color: rgba(74, 222, 128, 0.32);
+}
+
+[data-theme="dark"] .profile-avatar-info strong,
+[data-theme="dark"] .profile-checkbox-row strong,
+[data-theme="dark"] .profile-session-name {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .profile-avatar-info p,
+[data-theme="dark"] .profile-avatar-hint,
+[data-theme="dark"] .profile-checkbox-label,
+[data-theme="dark"] .profile-session-meta {
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .profile-sec-card {
+  background: var(--bg-surface-raised);
+  border-color: var(--border-muted);
+}
+
+[data-theme="dark"] .profile-sec-card:hover {
+  border-color: var(--border-strong);
+}
+
+[data-theme="dark"] .profile-sec-icon {
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--accent-cyan);
+}
+
+[data-theme="dark"] .profile-sec-icon.is-emerald {
+  background: var(--diff-easy-bg);
+  color: var(--diff-easy);
+}
+
+[data-theme="dark"] .profile-sec-icon.is-slate {
+  background: var(--bg-surface-active);
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .profile-toggle-btn.is-off {
+  background-color: var(--border-strong);
+}
+
+[data-theme="dark"] .profile-modal-btn--secondary {
+  background: var(--bg-surface-active);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .profile-modal-btn--secondary:hover {
+  background: var(--border-strong);
+}
+
+[data-theme="dark"] .profile-modal-btn--ghost {
+  color: var(--text-secondary);
+  border-color: var(--border-muted);
+}
+
+[data-theme="dark"] .profile-modal-btn--ghost:hover {
+  background: var(--bg-surface-active);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .profile-modal-btn--danger-outline,
+[data-theme="dark"] .profile-session-revoke-btn {
+  background: var(--bg-surface);
+  border-color: rgba(248, 113, 113, 0.4);
+  color: var(--diff-hard);
+}
+
+[data-theme="dark"] .profile-modal-btn--danger-outline:hover,
+[data-theme="dark"] .profile-session-revoke-btn:hover {
+  background: rgba(248, 113, 113, 0.14);
+  border-color: var(--diff-hard);
+}

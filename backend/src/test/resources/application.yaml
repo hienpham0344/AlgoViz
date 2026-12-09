@@ -22,6 +22,8 @@ algoviz:
   import:
     enabled: false
     source: mock
+  cache:
+    warmup-enabled: false
   security:
     rate-limit:
       enabled: true

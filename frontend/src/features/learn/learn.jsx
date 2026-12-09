@@ -1,5 +1,36 @@
 import { useState, useMemo, useEffect } from "react";
 import { createPortal } from "react-dom";
+import {
+  AlertCircle,
+  ArrowRight,
+  Award,
+  BarChart3,
+  Binary,
+  BookMarked,
+  BookOpen,
+  Check,
+  ChevronRight,
+  Clock,
+  Code2,
+  Columns3,
+  Compass,
+  Copy,
+  Download,
+  ExternalLink,
+  GitBranch,
+  GitFork,
+  Grid3x3,
+  Info,
+  LayoutGrid,
+  Lightbulb,
+  List,
+  Search,
+  Share2,
+  Server,
+  Trophy,
+  User,
+  X,
+} from "lucide-react";
 import { ProgressView } from "../../components/index.js";
 import "./learn.css";
 import { COURSES, CATEGORIES } from "./coursesData.js";
@@ -275,114 +306,33 @@ def rob(nums: list[int]) -> int:
 ];
 
 function CourseSquircleIcon({ name, bg, color }) {
-  const renderSvg = () => {
+  const renderIcon = () => {
     switch (name) {
       case "sort-bars":
-        return (
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="6" y1="20" x2="6" y2="14" />
-            <line x1="12" y1="20" x2="12" y2="4" />
-            <line x1="18" y1="20" x2="18" y2="9" />
-          </svg>
-        );
+        return <BarChart3 size={22} strokeWidth={2.2} />;
       case "code":
-        return (
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="16 18 22 12 16 6" />
-            <polyline points="8 6 2 12 8 18" />
-          </svg>
-        );
+        return <Code2 size={22} strokeWidth={2.2} />;
       case "search-divide":
-        return (
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="11" cy="11" r="7" />
-            <line x1="21" y1="21" x2="16.5" y2="16.5" />
-            <line x1="8" y1="11" x2="14" y2="11" />
-          </svg>
-        );
+        return <Search size={22} strokeWidth={2.2} />;
       case "tree":
-        return (
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="5" r="2.5" />
-            <circle cx="6" cy="19" r="2.5" />
-            <circle cx="18" cy="19" r="2.5" />
-            <line x1="12" y1="7.5" x2="12" y2="11" />
-            <line x1="12" y1="11" x2="6" y2="16.5" />
-            <line x1="12" y1="11" x2="18" y2="16.5" />
-          </svg>
-        );
+        return <GitFork size={22} strokeWidth={2.2} />;
       case "window":
-        return (
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="3" y="4" width="18" height="16" rx="3" />
-            <line x1="8" y1="4" x2="8" y2="20" />
-            <line x1="16" y1="4" x2="16" y2="20" />
-          </svg>
-        );
+        return <Columns3 size={22} strokeWidth={2.2} />;
       case "graph":
-        return (
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="18" cy="5" r="2.5" />
-            <circle cx="6" cy="12" r="2.5" />
-            <circle cx="18" cy="19" r="2.5" />
-            <line x1="8.5" y1="13.5" x2="15.5" y2="17.5" />
-            <line x1="15.5" y1="6.5" x2="8.5" y2="10.5" />
-          </svg>
-        );
+        return <Share2 size={22} strokeWidth={2.2} />;
       case "dp-grid":
-        return (
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="3" y="3" width="18" height="18" rx="3" />
-            <line x1="3" y1="9" x2="21" y2="9" />
-            <line x1="3" y1="15" x2="21" y2="15" />
-            <line x1="9" y1="3" x2="9" y2="21" />
-            <line x1="15" y1="3" x2="15" y2="21" />
-          </svg>
-        );
+        return <Grid3x3 size={22} strokeWidth={2.2} />;
       case "compass":
-        return (
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="12" r="9" />
-            <polygon points="16 8 13.5 13.5 8 16 10.5 10.5 16 8" />
-          </svg>
-        );
+        return <Compass size={22} strokeWidth={2.2} />;
       case "branch":
-        return (
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="6" y1="3" x2="6" y2="15" />
-            <circle cx="18" cy="6" r="2.5" />
-            <circle cx="6" cy="18" r="2.5" />
-            <path d="M18 8.5a8 8 0 0 1-8 8H8.5" />
-          </svg>
-        );
+        return <GitBranch size={22} strokeWidth={2.2} />;
       case "binary":
-        return (
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="3" y="3" width="18" height="18" rx="3" />
-            <path d="M8 8h2v8M14 8h2a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" />
-          </svg>
-        );
+        return <Binary size={22} strokeWidth={2.2} />;
       case "server":
-        return (
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="2" y="3" width="20" height="7" rx="2" />
-            <rect x="2" y="14" width="20" height="7" rx="2" />
-            <line x1="6" y1="6.5" x2="6.01" y2="6.5" />
-            <line x1="6" y1="17.5" x2="6.01" y2="17.5" />
-          </svg>
-        );
+        return <Server size={22} strokeWidth={2.2} />;
       case "trophy":
       default:
-        return (
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
-            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
-            <path d="M4 22h16" />
-            <path d="M10 14.66V17c0 .55-.45 1-1 1H7" />
-            <path d="M14 14.66V17c0 .55.45 1 1 1h2" />
-            <path d="M18 2H6v7a6 6 0 0 0 12 0V2z" />
-          </svg>
-        );
+        return <Trophy size={22} strokeWidth={2.2} />;
     }
   };
 
@@ -392,7 +342,7 @@ function CourseSquircleIcon({ name, bg, color }) {
       style={{ backgroundColor: bg || "#F1F3F4", color: color || "#202124" }}
       aria-hidden="true"
     >
-      {renderSvg()}
+      {renderIcon()}
     </div>
   );
 }
@@ -426,10 +376,7 @@ function CourseCurriculumModal({ course, onClose, onLaunchLesson, onOpenQuiz }) 
             </div>
           </div>
           <button type="button" className="curriculum-close-btn" onClick={onClose} aria-label="Close curriculum">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
+            <X size={20} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
 
@@ -466,9 +413,7 @@ function CourseCurriculumModal({ course, onClose, onLaunchLesson, onOpenQuiz }) 
                 <div className="lesson-left">
                   <span className="lesson-status-icon">
                     {lesson.status === "completed" ? (
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#137333" strokeWidth="3">
-                        <polyline points="20 6 9 17 4 12" />
-                      </svg>
+                      <Check size={18} color="#137333" strokeWidth={3} aria-hidden="true" />
                     ) : lesson.status === "in-progress" ? (
                       <span className="lesson-pulse-dot" />
                     ) : (
@@ -481,7 +426,7 @@ function CourseCurriculumModal({ course, onClose, onLaunchLesson, onOpenQuiz }) 
                     </h4>
                     <p>{lesson.summary}</p>
                     <div className="lesson-meta-chips">
-                      <span className="lesson-duration-chip">⏱ {lesson.duration}</span>
+                      <span className="lesson-duration-chip"><Clock size={11} strokeWidth={2.2} aria-hidden="true" style={{ verticalAlign: "-1px", marginRight: 4 }} />{lesson.duration}</span>
                       <span className={`lesson-type-chip lesson-type-chip--${lesson.type}`}>
                         {lesson.type === "visualizer"
                           ? "Interactive Visualizer Trace"
@@ -505,9 +450,7 @@ function CourseCurriculumModal({ course, onClose, onLaunchLesson, onOpenQuiz }) 
                         title="Read lesson theory & notebook lab"
                       >
                         <span>Notebook</span>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <polyline points="9 18 15 12 9 6" />
-                        </svg>
+                        <ChevronRight size={14} strokeWidth={2} aria-hidden="true" />
                       </button>
                       <a
                         href={`#problem-details?id=${lesson.targetProblemId || course.targetProblemId || 1}&tab=visualizer`}
@@ -519,11 +462,7 @@ function CourseCurriculumModal({ course, onClose, onLaunchLesson, onOpenQuiz }) 
                         title="Open interactive step-by-step visualizer"
                       >
                         <span>Visualizer</span>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                          <polyline points="15 3 21 3 21 9" />
-                          <line x1="10" y1="14" x2="21" y2="3" />
-                        </svg>
+                        <ExternalLink size={14} strokeWidth={2} aria-hidden="true" />
                       </a>
                     </div>
                   ) : lesson.type === "quiz" ? (
@@ -533,10 +472,7 @@ function CourseCurriculumModal({ course, onClose, onLaunchLesson, onOpenQuiz }) 
                       onClick={() => onOpenQuiz(course)}
                     >
                       <span>Take Quiz</span>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <line x1="5" y1="12" x2="19" y2="12" />
-                        <polyline points="12 5 19 12 12 19" />
-                      </svg>
+                      <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
                     </button>
                   ) : (
                     <button
@@ -545,9 +481,7 @@ function CourseCurriculumModal({ course, onClose, onLaunchLesson, onOpenQuiz }) 
                       onClick={() => onLaunchLesson(course, lesson)}
                     >
                       <span>{lesson.status === "completed" ? "Review Lesson" : "Start Lesson"}</span>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <polyline points="9 18 15 12 9 6" />
-                      </svg>
+                      <ChevronRight size={14} strokeWidth={2} aria-hidden="true" />
                     </button>
                   )}
                 </div>
@@ -596,10 +530,7 @@ function CertificateModal({ course, userName, onClose }) {
           <div className="certificate-inner-border">
             <div className="certificate-badge-top">
               <span className="certificate-seal-icon" aria-hidden="true">
-                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#B06000" strokeWidth="2">
-                  <circle cx="12" cy="8" r="6" />
-                  <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
-                </svg>
+                <Award size={36} color="#B06000" strokeWidth={2} />
               </span>
               <span className="certificate-header-label">ALGOVIZ OFFICIAL VERIFIED CERTIFICATE</span>
             </div>
@@ -639,11 +570,7 @@ function CertificateModal({ course, userName, onClose }) {
             className="certificate-btn-download"
             onClick={() => window.print()}
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
+            <Download size={16} strokeWidth={2} aria-hidden="true" />
             <span>Print / Save Certificate PDF</span>
           </button>
           <button type="button" className="certificate-btn-close" onClick={onClose}>
@@ -705,7 +632,7 @@ function GuideReaderModal({ guide, onClose, onSolveProblem }) {
             onClick={onClose}
             aria-label="Close guide modal"
           >
-            ✕
+            <X size={16} strokeWidth={2.2} aria-hidden="true" />
           </button>
         </header>
 
@@ -715,11 +642,7 @@ function GuideReaderModal({ guide, onClose, onSolveProblem }) {
           </div>
 
           <div className="guide-key-takeaway-banner">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="8" x2="12" y2="12" />
-              <line x1="12" y1="16" x2="12.01" y2="16" />
-            </svg>
+            <AlertCircle size={20} strokeWidth={2.2} aria-hidden="true" />
             <div>
               <strong>Key Invariant / Takeaway:</strong>
               <div style={{ marginTop: "4px" }}>{guide.keyTakeaway}</div>
@@ -749,10 +672,7 @@ function GuideReaderModal({ guide, onClose, onSolveProblem }) {
                   onClick={handleCopy}
                   title="Copy code template"
                 >
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                  </svg>
+                  <Copy size={13} strokeWidth={2} aria-hidden="true" />
                   <span>{copied ? "Copied!" : "Copy Template"}</span>
                 </button>
               </div>
@@ -803,8 +723,9 @@ function GuideReaderModal({ guide, onClose, onSolveProblem }) {
           )}
 
           {guide.ruleOfThumb && (
-            <div style={{ fontSize: "12.5px", color: "#475569", background: "#f8fafc", padding: "10px 14px", borderRadius: "6px", border: "1px dashed #cbd5e1" }}>
-              <strong>💡 Pro Rule of Thumb:</strong> {guide.ruleOfThumb}
+            <div style={{ fontSize: "12.5px", color: "#475569", background: "#f8fafc", padding: "10px 14px", borderRadius: "6px", border: "1px dashed #cbd5e1", display: "flex", alignItems: "center", gap: "6px" }}>
+              <Lightbulb size={14} strokeWidth={2.2} aria-hidden="true" />
+              <span><strong>Pro Rule of Thumb:</strong> {guide.ruleOfThumb}</span>
             </div>
           )}
         </div>
@@ -853,10 +774,7 @@ function GuidesSection({ activeCategory, onSelectCategory, onOpenGuide, onSolveP
         <div className="learn-guides-title-group">
           <div className="learn-guides-title-row">
             <span className="learn-guides-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-              </svg>
+              <BookOpen size={20} strokeWidth={2.2} />
             </span>
             <h2 id="guides-heading">Guides, Patterns &amp; Tutorials</h2>
           </div>
@@ -912,11 +830,7 @@ function GuidesSection({ activeCategory, onSelectCategory, onOpenGuide, onSolveP
               <p className="learn-guide-subtitle-text">{guide.subtitle}</p>
 
               <div className="learn-guide-takeaway">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="12" y1="16" x2="12" y2="12" />
-                  <line x1="12" y1="8" x2="12.01" y2="8" />
-                </svg>
+                <Info size={15} strokeWidth={2.2} aria-hidden="true" />
                 <span>{guide.keyTakeaway}</span>
               </div>
             </div>
@@ -945,9 +859,7 @@ function GuidesSection({ activeCategory, onSelectCategory, onOpenGuide, onSolveP
                 }}
               >
                 <span>Read Guide</span>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="9 18 15 12 9 6" />
-                </svg>
+                <ChevronRight size={12} strokeWidth={2.5} aria-hidden="true" />
               </button>
             </div>
           </article>
@@ -1084,10 +996,7 @@ function LearnPage({ userName = "Your name", isAuthenticated }) {
             <div className="your-courses-header">
               <div className="your-courses-title-row">
                 <span className="your-courses-user-icon" aria-hidden="true">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                    <circle cx="12" cy="7" r="4" />
-                  </svg>
+                  <User size={22} strokeWidth={2} />
                 </span>
                 <h2 id="your-courses-title">Your Courses</h2>
               </div>
@@ -1150,9 +1059,7 @@ function LearnPage({ userName = "Your name", isAuthenticated }) {
                           onClick={() => handleOpenCurriculum(course)}
                         >
                           <span>Continue Course</span>
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                            <polyline points="9 18 15 12 9 6" />
-                          </svg>
+                          <ChevronRight size={14} strokeWidth={2} aria-hidden="true" />
                         </button>
                       </div>
                     </article>
@@ -1180,10 +1087,7 @@ function LearnPage({ userName = "Your name", isAuthenticated }) {
                         className="your-course-btn-certificate"
                         onClick={() => handleOpenCertificate(course)}
                       >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <circle cx="12" cy="8" r="6" />
-                          <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
-                        </svg>
+                        <Award size={16} strokeWidth={2} aria-hidden="true" />
                         <span>View Certificate</span>
                       </button>
                       <button
@@ -1207,10 +1111,7 @@ function LearnPage({ userName = "Your name", isAuthenticated }) {
             <div className="catalog-title-group">
               <div className="catalog-title-row">
                 <span className="catalog-icon" aria-hidden="true">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-                  </svg>
+                  <BookMarked size={22} strokeWidth={2} />
                 </span>
                 <h2 id="catalog-title">Courses</h2>
               </div>
@@ -1224,14 +1125,7 @@ function LearnPage({ userName = "Your name", isAuthenticated }) {
                 aria-label="List view"
                 title="List view"
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <line x1="8" y1="6" x2="21" y2="6" />
-                  <line x1="8" y1="12" x2="21" y2="12" />
-                  <line x1="8" y1="18" x2="21" y2="18" />
-                  <line x1="3" y1="6" x2="3.01" y2="6" />
-                  <line x1="3" y1="12" x2="3.01" y2="12" />
-                  <line x1="3" y1="18" x2="3.01" y2="18" />
-                </svg>
+                <List size={18} strokeWidth={2} aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -1240,12 +1134,7 @@ function LearnPage({ userName = "Your name", isAuthenticated }) {
                 aria-label="Grid view"
                 title="Grid view"
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <rect x="3" y="3" width="7" height="7" rx="1" />
-                  <rect x="14" y="3" width="7" height="7" rx="1" />
-                  <rect x="14" y="14" width="7" height="7" rx="1" />
-                  <rect x="3" y="14" width="7" height="7" rx="1" />
-                </svg>
+                <LayoutGrid size={18} strokeWidth={2} aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -1268,10 +1157,7 @@ function LearnPage({ userName = "Your name", isAuthenticated }) {
             </div>
 
             <div className="catalog-search-box">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5F6368" strokeWidth="2" aria-hidden="true">
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
+              <Search size={16} color="#5F6368" strokeWidth={2} aria-hidden="true" />
               <input
                 type="search"
                 placeholder="Search courses or topics..."
@@ -1286,7 +1172,7 @@ function LearnPage({ userName = "Your name", isAuthenticated }) {
                   onClick={() => setSearchQuery("")}
                   aria-label="Clear search"
                 >
-                  ✕
+                  <X size={13} strokeWidth={2.2} aria-hidden="true" />
                 </button>
               )}
             </div>
@@ -1383,9 +1269,7 @@ function LearnPage({ userName = "Your name", isAuthenticated }) {
                       }}
                     >
                       <span>Explore Syllabus ({course.totalLessons} Lessons)</span>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <polyline points="9 18 15 12 9 6" />
-                      </svg>
+                      <ChevronRight size={14} strokeWidth={2} aria-hidden="true" />
                     </button>
                   </div>
                 </article>

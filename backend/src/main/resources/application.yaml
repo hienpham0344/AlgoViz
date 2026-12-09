@@ -1,5 +1,9 @@
 server:
   port: 8080
+  compression:
+    enabled: true
+    min-response-size: 1024
+    mime-types: application/json,application/problem+json,text/html,text/plain,text/css,application/javascript
 
 spring:
   config:
@@ -16,9 +20,17 @@ spring:
     password: ${SPRING_DATASOURCE_PASSWORD:}
     driver-class-name: ${SPRING_DATASOURCE_DRIVER:org.h2.Driver}
     hikari:
+      connection-timeout: ${ALGOVIZ_DB_CONNECTION_TIMEOUT_MS:8000}
+      validation-timeout: 3000
+      keepalive-time: ${ALGOVIZ_DB_KEEPALIVE_MS:120000}
+      max-lifetime: ${ALGOVIZ_DB_MAX_LIFETIME_MS:600000}
+      maximum-pool-size: ${ALGOVIZ_DB_MAX_POOL_SIZE:8}
+      minimum-idle: ${ALGOVIZ_DB_MIN_IDLE:2}
       data-source-properties:
         prepareThreshold: 0
         preparedStatementCacheQueries: 0
+        connectTimeout: 5
+        socketTimeout: ${ALGOVIZ_DB_SOCKET_TIMEOUT_SEC:30}
   h2:
     console:
       enabled: true
@@ -67,7 +79,9 @@ algoviz:
         requests-per-minute: ${ALGOVIZ_RATE_LIMIT_DEFAULT_RPM:120}
   cache:
     ttl-minutes: ${ALGOVIZ_CACHE_TTL_MINUTES:10}
+    catalog-ttl-minutes: ${ALGOVIZ_CACHE_CATALOG_TTL_MINUTES:60}
     max-size: ${ALGOVIZ_CACHE_MAX_SIZE:1000}
+    warmup-enabled: ${ALGOVIZ_CACHE_WARMUP_ENABLED:true}
   jwt:
     secret: ${ALGOVIZ_JWT_SECRET:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
     expiration-ms: ${ALGOVIZ_JWT_EXPIRATION_MS:900000} # 15 minutes

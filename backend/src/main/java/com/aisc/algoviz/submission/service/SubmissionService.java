@@ -36,7 +36,7 @@ public class SubmissionService {
     private int pointsPerAccepted = 10;
 
     @Transactional
-    @CacheEvict(cacheNames = {CacheConfig.PROBLEMS_LIST_CACHE, CacheConfig.LEGACY_PROBLEM_DETAIL_CACHE}, allEntries = true)
+    @CacheEvict(cacheNames = CacheConfig.PROBLEMS_LIST_CACHE, allEntries = true)
     public SubmissionResponse submitCode(SubmissionRequest request) {
         User user = userService.getCurrentUser();
         Long rawId = request.getProblemId();
@@ -108,7 +108,7 @@ public class SubmissionService {
     }
 
     @Transactional
-    @CacheEvict(cacheNames = {CacheConfig.PROBLEMS_LIST_CACHE, CacheConfig.LEGACY_PROBLEM_DETAIL_CACHE}, allEntries = true)
+    @CacheEvict(cacheNames = CacheConfig.PROBLEMS_LIST_CACHE, allEntries = true)
     public void deleteSubmission(Long id) {
         User user = userService.getCurrentUser();
         Submission submission = submissionRepository.findByIdAndUserId(id, user.getId())

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Check, ChevronUp, Copy } from "lucide-react";
 import "./VisualExampleCard.css";
 
 /**
@@ -147,14 +148,9 @@ export function VisualExampleCard({ tc, index, problemId }) {
               aria-label="Copy input"
             >
               {copiedInput ? (
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10b981" strokeWidth="2.5">
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
+                <Check size={13} color="#10b981" strokeWidth={2.5} />
               ) : (
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                </svg>
+                <Copy size={13} strokeWidth={2} />
               )}
             </button>
 
@@ -165,20 +161,14 @@ export function VisualExampleCard({ tc, index, problemId }) {
               title={isInputCollapsed ? "Mở rộng mảng" : "Thu gọn mảng"}
               aria-label="Toggle input blocks"
             >
-              <svg
-                width="13"
-                height="13"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
+              <ChevronUp
+                size={13}
+                strokeWidth={2.2}
                 style={{
                   transform: isInputCollapsed ? "rotate(180deg)" : "rotate(0deg)",
                   transition: "transform 180ms ease",
                 }}
-              >
-                <polyline points="18 15 12 9 6 15" />
-              </svg>
+              />
             </button>
           </div>
         </div>
@@ -225,14 +215,9 @@ export function VisualExampleCard({ tc, index, problemId }) {
               aria-label="Copy output"
             >
               {copiedOutput ? (
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10b981" strokeWidth="2.5">
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
+                <Check size={13} color="#10b981" strokeWidth={2.5} />
               ) : (
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                </svg>
+                <Copy size={13} strokeWidth={2} />
               )}
             </button>
 
@@ -243,20 +228,14 @@ export function VisualExampleCard({ tc, index, problemId }) {
               title={isOutputCollapsed ? "Mở rộng mảng" : "Thu gọn mảng"}
               aria-label="Toggle output blocks"
             >
-              <svg
-                width="13"
-                height="13"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
+              <ChevronUp
+                size={13}
+                strokeWidth={2.2}
                 style={{
                   transform: isOutputCollapsed ? "rotate(180deg)" : "rotate(0deg)",
                   transition: "transform 180ms ease",
                 }}
-              >
-                <polyline points="18 15 12 9 6 15" />
-              </svg>
+              />
             </button>
           </div>
         </div>

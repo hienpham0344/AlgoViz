@@ -1,4 +1,36 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Activity,
+  ArrowLeftRight,
+  ArrowRight,
+  BarChart3,
+  BookMarked,
+  BookOpen,
+  Calculator,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Circle,
+  Code2,
+  Columns3,
+  GitBranch,
+  GitCommitHorizontal,
+  GitFork,
+  Grid3x3,
+  Hash,
+  Layers,
+  LayoutGrid,
+  Network,
+  PanelTop,
+  RefreshCw,
+  ScanLine,
+  Search,
+  Share2,
+  Shuffle,
+  SlidersHorizontal,
+  Type,
+} from "lucide-react";
 import { CustomSelect, ProgressView } from "../../components/index.js";
 import { api } from "../../services/api.js";
 import { isAccepted, profileStats } from "../../services/submissions.js";
@@ -28,169 +60,44 @@ const TOPIC_TAGS = [
 function getTopicIcon(topic, size = 13) {
   switch (topic) {
     case "All":
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="3" y="3" width="7" height="7" rx="1.5" />
-          <rect x="14" y="3" width="7" height="7" rx="1.5" />
-          <rect x="14" y="14" width="7" height="7" rx="1.5" />
-          <rect x="3" y="14" width="7" height="7" rx="1.5" />
-        </svg>
-      );
+      return <LayoutGrid size={size} strokeWidth={2.2} />;
     case "Array":
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="2" y="6" width="20" height="12" rx="2" />
-          <line x1="8" y1="6" x2="8" y2="18" />
-          <line x1="16" y1="6" x2="16" y2="18" />
-        </svg>
-      );
+      return <Columns3 size={size} strokeWidth={2.2} />;
     case "Hash Table":
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-          <line x1="4" y1="9" x2="20" y2="9" />
-          <line x1="4" y1="15" x2="20" y2="15" />
-          <line x1="10" y1="3" x2="8" y2="21" />
-          <line x1="16" y1="3" x2="14" y2="21" />
-        </svg>
-      );
+      return <Hash size={size} strokeWidth={2.4} />;
     case "Two Pointers":
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M4 8h12M12 4l4 4-4 4" />
-          <path d="M20 16H8M12 12l-4 4 4 4" />
-        </svg>
-      );
+      return <ArrowLeftRight size={size} strokeWidth={2.2} />;
     case "Sliding Window":
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="5" y="4" width="14" height="16" rx="2" strokeDasharray="3 3" />
-          <path d="M9 4v16M15 4v16" />
-          <path d="M2 12h3M19 12h3" />
-        </svg>
-      );
+      return <ScanLine size={size} strokeWidth={2.2} />;
     case "Binary Search":
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="10" cy="10" r="7" />
-          <line x1="21" y1="21" x2="15" y2="15" />
-          <line x1="10" y1="6" x2="10" y2="14" strokeDasharray="2 2" />
-        </svg>
-      );
+      return <Search size={size} strokeWidth={2.2} />;
     case "Sorting":
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <line x1="4" y1="19" x2="4" y2="13" />
-          <line x1="10" y1="19" x2="10" y2="9" />
-          <line x1="16" y1="19" x2="16" y2="5" />
-          <path d="M14 5l4-2 4 2" />
-        </svg>
-      );
+      return <BarChart3 size={size} strokeWidth={2.2} />;
     case "Stack":
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M4 6l8-3 8 3-8 3-8-3z" />
-          <path d="M4 12l8 3 8-3" />
-          <path d="M4 18l8 3 8-3" />
-        </svg>
-      );
+      return <Layers size={size} strokeWidth={2.2} />;
     case "Linked List":
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="5" cy="12" r="3" />
-          <circle cx="19" cy="12" r="3" />
-          <line x1="8" y1="12" x2="16" y2="12" />
-          <polyline points="13 9 16 12 13 15" />
-        </svg>
-      );
+      return <GitCommitHorizontal size={size} strokeWidth={2.2} />;
     case "Tree":
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="5" r="2.5" />
-          <circle cx="6" cy="19" r="2.5" />
-          <circle cx="18" cy="19" r="2.5" />
-          <line x1="10.5" y1="7" x2="7.5" y2="16.5" />
-          <line x1="13.5" y1="7" x2="16.5" y2="16.5" />
-        </svg>
-      );
+      return <GitFork size={size} strokeWidth={2.2} />;
     case "Graph":
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="6" cy="6" r="2.5" />
-          <circle cx="18" cy="6" r="2.5" />
-          <circle cx="12" cy="18" r="2.5" />
-          <line x1="8.5" y1="6" x2="15.5" y2="6" />
-          <line x1="7.5" y1="8" x2="10.5" y2="16" />
-          <line x1="16.5" y1="8" x2="13.5" y2="16" />
-        </svg>
-      );
+      return <Share2 size={size} strokeWidth={2.2} />;
     case "Dynamic Programming":
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="3" y="3" width="18" height="18" rx="2" />
-          <line x1="3" y1="9" x2="21" y2="9" />
-          <line x1="3" y1="15" x2="21" y2="15" />
-          <line x1="9" y1="3" x2="9" y2="21" />
-          <line x1="15" y1="3" x2="15" y2="21" />
-          <rect x="9" y="9" width="6" height="6" fill="currentColor" opacity="0.3" />
-        </svg>
-      );
+      return <Grid3x3 size={size} strokeWidth={2.2} />;
     case "Divide & Conquer":
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M12 4v8M8 8l4-4 4 4" />
-          <path d="M4 16l8-4 8 4" />
-        </svg>
-      );
+      return <GitBranch size={size} strokeWidth={2.2} />;
     case "Recursion":
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-          <polyline points="3 3 3 8 8 8" />
-        </svg>
-      );
+      return <RefreshCw size={size} strokeWidth={2.2} />;
     case "String":
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M4 7V4h16v3M9 20h6M12 4v16" />
-        </svg>
-      );
+      return <Type size={size} strokeWidth={2.2} />;
     case "Math":
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M4 19h16M7 5l6 7-6 7M17 5v14" />
-        </svg>
-      );
+      return <Calculator size={size} strokeWidth={2.2} />;
     case "Design":
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <line x1="4" y1="21" x2="4" y2="14" />
-          <line x1="4" y1="10" x2="4" y2="3" />
-          <line x1="12" y1="21" x2="12" y2="12" />
-          <line x1="12" y1="8" x2="12" y2="3" />
-          <line x1="20" y1="21" x2="20" y2="16" />
-          <line x1="20" y1="12" x2="20" y2="3" />
-          <line x1="1" y1="14" x2="7" y2="14" />
-          <line x1="9" y1="8" x2="15" y2="8" />
-          <line x1="17" y1="16" x2="23" y2="16" />
-        </svg>
-      );
+      return <SlidersHorizontal size={size} strokeWidth={2.2} />;
     case "Breadth-First Search":
     case "Depth-First Search":
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="5" r="2.5" />
-          <circle cx="6" cy="18" r="2.5" />
-          <circle cx="18" cy="18" r="2.5" />
-          <path d="M10 7l-3 8M14 7l3 8" />
-        </svg>
-      );
+      return <Network size={size} strokeWidth={2.2} />;
     default:
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <polyline points="16 18 22 12 16 6" />
-          <polyline points="8 6 2 12 8 18" />
-        </svg>
-      );
+      return <Code2 size={size} strokeWidth={2.2} />;
   }
 }
 
@@ -207,20 +114,12 @@ const STATUS_OPTIONS = [
   {
     value: "Solved",
     label: "Solved",
-    icon: (
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#137333" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="20 6 9 17 4 12" />
-      </svg>
-    ),
+    icon: <Check size={13} color="#137333" strokeWidth={3} />,
   },
   {
     value: "To Do",
     label: "To Do",
-    icon: (
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#80868b" strokeWidth="2.5">
-        <circle cx="12" cy="12" r="10" />
-      </svg>
-    ),
+    icon: <Circle size={12} color="#80868b" strokeWidth={2.5} />,
   },
 ];
 
@@ -291,6 +190,101 @@ function sortProblems(problems, sort) {
 function DifficultyBadge({ difficulty }) {
   const safeDifficulty = difficulty || "Easy";
   return <span className={`diff-badge diff-badge--${safeDifficulty.toLowerCase()}`}>{safeDifficulty}</span>;
+}
+
+function DifficultyDonutChart({
+  easyTotal,
+  medTotal,
+  hardTotal,
+  easySolved,
+  medSolved,
+  hardSolved,
+}) {
+  const total = easyTotal + medTotal + hardTotal;
+  const size = 54;
+  const strokeWidth = 7;
+  const center = size / 2;
+  const radius = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+
+  const easyPct = total > 0 ? Math.round((easyTotal / total) * 100) : 0;
+  const medPct = total > 0 ? Math.round((medTotal / total) * 100) : 0;
+  const hardPct = total > 0 ? Math.max(0, 100 - easyPct - medPct) : 0;
+
+  const segments = [
+    { key: "easy", label: "Easy", fullLabel: "Easy", total: easyTotal, solved: easySolved, pct: easyPct, color: "#059669" },
+    { key: "med", label: "Med", fullLabel: "Medium", total: medTotal, solved: medSolved, pct: medPct, color: "#d97706" },
+    { key: "hard", label: "Hard", fullLabel: "Hard", total: hardTotal, solved: hardSolved, pct: hardPct, color: "#e11d48" },
+  ];
+
+  let offset = 0;
+
+  return (
+    <div
+      className="banner-stat-donut"
+      aria-label={`Difficulty breakdown: Easy ${easyPct}%, Medium ${medPct}%, Hard ${hardPct}%`}
+    >
+      <svg
+        width={size}
+        height={size}
+        viewBox={`0 0 ${size} ${size}`}
+        className="banner-stat-donut__svg"
+        role="img"
+        aria-hidden="true"
+      >
+        <circle
+          cx={center}
+          cy={center}
+          r={radius}
+          fill="none"
+          stroke="#e2e8f0"
+          strokeWidth={strokeWidth}
+          className="banner-stat-donut__track"
+        />
+        {total > 0 &&
+          segments.map((seg) => {
+            if (seg.total <= 0) return null;
+            const segLength = (seg.total / total) * circumference;
+            const dashOffset = -offset;
+            offset += segLength;
+            return (
+              <circle
+                key={seg.key}
+                cx={center}
+                cy={center}
+                r={radius}
+                fill="none"
+                stroke={seg.color}
+                strokeWidth={strokeWidth}
+                strokeDasharray={`${segLength} ${circumference}`}
+                strokeDashoffset={dashOffset}
+                transform={`rotate(-90 ${center} ${center})`}
+              >
+                <title>{`${seg.fullLabel}: ${seg.solved}/${seg.total} (${seg.pct}%)`}</title>
+              </circle>
+            );
+          })}
+      </svg>
+
+      <div className="banner-stat-donut__legend">
+        {segments.map((seg) => (
+          <div
+            key={seg.key}
+            className="banner-stat-donut__legend-item"
+            title={`${seg.fullLabel}: ${seg.solved}/${seg.total} (${seg.pct}%)`}
+          >
+            <span
+              className="banner-stat-donut__dot"
+              style={{ backgroundColor: seg.color }}
+              aria-hidden="true"
+            />
+            <span className="banner-stat-donut__name">{seg.label}</span>
+            <strong className="banner-stat-donut__pct">{seg.pct}%</strong>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 function ProblemHeroBanner({
@@ -388,35 +382,35 @@ function ProblemHeroBanner({
         <div className="problemset-banner__bottom">
           <div className="banner-stats-grid">
             {/* Stat 1: Solved Problems */}
-            <div className="banner-stat-card">
-              <div className="banner-stat-header">
-                <span className="banner-stat-icon banner-stat-icon--emerald">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                    <polyline points="22 4 12 14.01 9 11.01" />
-                  </svg>
-                </span>
-                <span className="banner-stat-label">Problems Solved</span>
+            <div className="banner-stat-card banner-stat-card--solved">
+              <div className="banner-stat-solved-main">
+                <div className="banner-stat-header">
+                  <span className="banner-stat-icon banner-stat-icon--emerald">
+                    <CheckCircle2 size={13} strokeWidth={2.4} />
+                  </span>
+                  <span className="banner-stat-label">Problems Solved</span>
+                </div>
+                <div className="banner-stat-value">
+                  <strong>{solvedCount}</strong>
+                  <span className="banner-stat-denom">/ {totalCount}</span>
+                </div>
               </div>
-              <div className="banner-stat-value">
-                <strong>{solvedCount}</strong>
-                <span className="banner-stat-denom">/ {totalCount}</span>
-                <span className="banner-stat-rate-pill">{percent}%</span>
-              </div>
-              <div className="banner-stat-diff-row">
-                <span className="diff-dot diff-dot--easy" title={`Easy: ${easySolved}/${easyTotal}`}>E: {easySolved}/{easyTotal}</span>
-                <span className="diff-dot diff-dot--med" title={`Medium: ${medSolved}/${medTotal}`}>M: {medSolved}/{medTotal}</span>
-                <span className="diff-dot diff-dot--hard" title={`Hard: ${hardSolved}/${hardTotal}`}>H: {hardSolved}/{hardTotal}</span>
-              </div>
+
+              <DifficultyDonutChart
+                easyTotal={easyTotal}
+                medTotal={medTotal}
+                hardTotal={hardTotal}
+                easySolved={easySolved}
+                medSolved={medSolved}
+                hardSolved={hardSolved}
+              />
             </div>
 
             {/* Stat 2: Interactive Visualizers */}
             <div className="banner-stat-card">
               <div className="banner-stat-header">
                 <span className="banner-stat-icon banner-stat-icon--cyan">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-                  </svg>
+                  <Activity size={13} strokeWidth={2.4} />
                 </span>
                 <span className="banner-stat-label">Visualizer Traces</span>
               </div>
@@ -424,17 +418,13 @@ function ProblemHeroBanner({
                 <strong>{visualizerCount}</strong>
                 <span className="banner-stat-badge">Supported</span>
               </div>
-              <span className="banner-stat-sub">Runtime traces when the server is available</span>
             </div>
 
             {/* Stat 3: Study Blueprints & Patterns */}
             <div className="banner-stat-card">
               <div className="banner-stat-header">
                 <span className="banner-stat-icon banner-stat-icon--indigo">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-                  </svg>
+                  <BookOpen size={13} strokeWidth={2.4} />
                 </span>
                 <span className="banner-stat-label">Study Blueprints</span>
               </div>
@@ -442,17 +432,13 @@ function ProblemHeroBanner({
                 <strong>6</strong>
                 <span className="banner-stat-badge banner-stat-badge--indigo">Guides</span>
               </div>
-              <span className="banner-stat-sub">Big-O & interview cheatsheets</span>
             </div>
 
             {/* Stat 4: Mastery Tracks */}
             <div className="banner-stat-card">
               <div className="banner-stat-header">
                 <span className="banner-stat-icon banner-stat-icon--amber">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-                  </svg>
+                  <BookMarked size={13} strokeWidth={2.4} />
                 </span>
                 <span className="banner-stat-label">Curriculum Tracks</span>
               </div>
@@ -460,7 +446,6 @@ function ProblemHeroBanner({
                 <strong>{COURSES.length}</strong>
                 <span className="banner-stat-badge banner-stat-badge--amber">Courses</span>
               </div>
-              <span className="banner-stat-sub">Foundations to advanced prep</span>
             </div>
           </div>
         </div>
@@ -476,27 +461,14 @@ function ProblemHeroBanner({
             onClick={() => setShowStats((prev) => !prev)}
             aria-label={showStats ? "Hide platform summary" : "Show platform summary"}
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="3" width="18" height="18" rx="2" />
-              <line x1="3" y1="9" x2="21" y2="9" />
-              <line x1="9" y1="21" x2="9" y2="9" />
-            </svg>
+            <PanelTop size={14} strokeWidth={2.2} />
             <span>{showStats ? "Hide Platform Summary" : "Show Platform Summary"}</span>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              {showStats ? (
-                <polyline points="18 15 12 9 6 15" />
-              ) : (
-                <polyline points="6 9 12 15 18 9" />
-              )}
-            </svg>
+            {showStats ? <ChevronUp size={13} strokeWidth={2.5} /> : <ChevronDown size={13} strokeWidth={2.5} />}
           </button>
         </div>
         <div className="action-row__right">
           <button type="button" className="banner-random-btn banner-random-btn--sm" onClick={onPickRandom}>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="16 3 21 3 21 8" />
-              <line x1="4" y1="20" x2="21" y2="3" />
-            </svg>
+            <Shuffle size={13} strokeWidth={2.2} />
             <span>Pick Random</span>
           </button>
         </div>
@@ -517,14 +489,21 @@ function FilterBar({
   onReset,
   inputRef,
 }) {
+  const topicOptions = useMemo(
+    () =>
+      topics.map((topic) => ({
+        value: topic,
+        label: topic === "All" ? "All Topics" : topic,
+        icon: getTopicIcon(topic, 13),
+      })),
+    [topics],
+  );
+
   return (
     <div className="problemset-filter-bar">
       <div className="filter-bar__top">
         <div className="filter-search-box">
-          <svg className="filter-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="11" cy="11" r="8" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
+          <Search className="filter-search-icon" size={16} strokeWidth={2} />
           <input
             ref={inputRef}
             type="search"
@@ -552,6 +531,13 @@ function FilterBar({
           />
 
           <CustomSelect
+            value={filters.topic}
+            onChange={onTopicChange}
+            options={topicOptions}
+            ariaLabel="Filter by topic"
+          />
+
+          <CustomSelect
             value={filters.sort}
             onChange={onSortChange}
             options={SORT_OPTIONS}
@@ -565,24 +551,6 @@ function FilterBar({
           )}
         </div>
       </div>
-
-      <div className="filter-topic-strip" role="tablist" aria-label="Topic categories">
-        {topics.map((topic) => (
-          <button
-            type="button"
-            key={topic}
-            role="tab"
-            aria-selected={filters.topic === topic}
-            className={`topic-pill ${filters.topic === topic ? "is-selected" : ""}`}
-            onClick={() => onTopicChange(topic)}
-          >
-            <span className="topic-pill-icon" aria-hidden="true">
-              {getTopicIcon(topic)}
-            </span>
-            <span>{topic === "All" ? "All Topics" : topic}</span>
-          </button>
-        ))}
-      </div>
     </div>
   );
 }
@@ -595,9 +563,7 @@ function ProblemRow({ problem, onSolve, onVisualizer }) {
       <div className="col-status">
         {isSolved ? (
           <span className="status-dot status-dot--solved" title="Solved" aria-label="Solved">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
+            <Check size={14} strokeWidth={3} />
           </span>
         ) : (
           <span className="status-dot status-dot--todo" title="To Do" aria-label="To Do" />
@@ -635,9 +601,7 @@ function ProblemRow({ problem, onSolve, onVisualizer }) {
             onClick={() => onVisualizer(problem)}
             title="Open interactive step-by-step trace"
           >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-            </svg>
+            <Activity size={12} strokeWidth={2.5} />
             <span>Trace</span>
           </button>
         ) : (
@@ -668,10 +632,7 @@ function ProblemRow({ problem, onSolve, onVisualizer }) {
           onClick={() => onSolve(problem)}
         >
           {problem.action || "Solve"}
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="5" y1="12" x2="19" y2="12" />
-            <polyline points="12 5 19 12 12 19" />
-          </svg>
+          <ArrowRight size={12} strokeWidth={2.5} />
         </button>
       </div>
     </div>
@@ -809,9 +770,7 @@ function ProblemsSidebar({
               onClick={() => onVisualizer(dailyProblem)}
               title="Open Interactive Visualizer"
             >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-              </svg>
+              <Activity size={13} strokeWidth={2.5} />
               Trace
             </button>}
           </div>
@@ -835,9 +794,7 @@ function ProblemsSidebar({
             onClick={() => onVisualizer({ id: 1 })}
           >
             <div className="vis-item-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-              </svg>
+              <Activity size={14} strokeWidth={2.5} />
             </div>
             <div className="vis-item-info">
               <strong>Two Sum</strong>
@@ -852,11 +809,7 @@ function ProblemsSidebar({
             onClick={() => onVisualizer({ id: 912 })}
           >
             <div className="vis-item-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <line x1="18" y1="20" x2="18" y2="10" />
-                <line x1="12" y1="20" x2="12" y2="4" />
-                <line x1="6" y1="20" x2="6" y2="14" />
-              </svg>
+              <BarChart3 size={14} strokeWidth={2.5} />
             </div>
             <div className="vis-item-info">
               <strong>Sort an Array</strong>
@@ -871,10 +824,7 @@ function ProblemsSidebar({
             onClick={() => onVisualizer({ id: 704 })}
           >
             <div className="vis-item-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
+              <Search size={14} strokeWidth={2.5} />
             </div>
             <div className="vis-item-info">
               <strong>Binary Search</strong>
@@ -894,6 +844,21 @@ function ProblemsSidebar({
       </div>
     </div>
   );
+}
+
+function mapProblemsWithHistory(catalogItems, records = []) {
+  const safeRecords = Array.isArray(records) ? records : [];
+  const solvedIds = new Set(safeRecords.filter((item) => isAccepted(item.status)).map((item) => item.problemId));
+  const attemptedIds = new Set(safeRecords.map((item) => item.problemId));
+  return catalogItems.map((p) => ({
+    ...p,
+    difficulty: p.difficulty || "Easy",
+    acceptance: typeof p.acceptanceRate === "number" ? Math.round(p.acceptanceRate * 10) / 10 : null,
+    topics: p.category ? p.category.split(/,\s*/) : ["Algorithm"],
+    status: solvedIds.has(p.id) ? "Solved" : attemptedIds.has(p.id) ? "Attempted" : "To Do",
+    action: solvedIds.has(p.id) ? "Review" : "Solve",
+    hasVisualizer: hasReferenceTrace(p.id),
+  }));
 }
 
 function ProblemsPage({ userName = "Your name", isAuthenticated = false, onOpenProblem }) {
@@ -920,31 +885,24 @@ function ProblemsPage({ userName = "Your name", isAuthenticated = false, onOpenP
       setIsLoading(true);
       setLoadError("");
       setSampleNotice("");
+      const forceRefresh = reloadKey > 0;
+      const catalogPromise = api.getProblems("", "", { force: forceRefresh });
+      const historyPromise = isAuthenticated
+        ? api.getSubmissionHistory({ force: forceRefresh })
+        : Promise.resolve([]);
+
+      let catalogItems;
       try {
-        const [catalog, submissions] = await Promise.allSettled([
-          api.getProblems(), isAuthenticated ? api.getSubmissionHistory() : Promise.resolve([]),
-        ]);
+        const rawCatalog = await catalogPromise;
         if (!active) return;
-        if (catalog.status === "rejected") throw catalog.reason;
-        const catalogItems = Array.isArray(catalog.value)
-          ? catalog.value
-          : Array.isArray(catalog.value?.content)
-          ? catalog.value.content
+        catalogItems = Array.isArray(rawCatalog)
+          ? rawCatalog
+          : Array.isArray(rawCatalog?.content)
+          ? rawCatalog.content
           : null;
         if (!catalogItems) throw new Error("Invalid problems response.");
-        const records = submissions.status === "fulfilled" && Array.isArray(submissions.value) ? submissions.value : [];
-        setHistory(records);
-        if (submissions.status === "rejected") setLoadError("Could not load your progress. Please try again.");
-        const solvedIds = new Set(records.filter((item) => isAccepted(item.status)).map((item) => item.problemId));
-        const attemptedIds = new Set(records.map((item) => item.problemId));
-        setProblemsList(catalogItems.map((p) => ({
-          ...p, difficulty: p.difficulty || "Easy",
-          acceptance: typeof p.acceptanceRate === "number" ? Math.round(p.acceptanceRate * 10) / 10 : null,
-          topics: p.category ? p.category.split(/,\s*/) : ["Algorithm"],
-          status: solvedIds.has(p.id) ? "Solved" : attemptedIds.has(p.id) ? "Attempted" : "To Do",
-          action: solvedIds.has(p.id) ? "Review" : "Solve",
-          hasVisualizer: hasReferenceTrace(p.id),
-        })));
+        setProblemsList(mapProblemsWithHistory(catalogItems, []));
+        setIsLoading(false);
       } catch (error) {
         if (active) {
           if (!error.status || error.status >= 500) {
@@ -957,8 +915,25 @@ function ProblemsPage({ userName = "Your name", isAuthenticated = false, onOpenP
             setProblemsList([]);
             setLoadError(error.message);
           }
+          setIsLoading(false);
         }
-      } finally { if (active) setIsLoading(false); }
+        return;
+      }
+
+      if (!isAuthenticated) {
+        if (active) setHistory([]);
+        return;
+      }
+
+      try {
+        const records = await historyPromise;
+        if (!active) return;
+        const safeRecords = Array.isArray(records) ? records : [];
+        setHistory(safeRecords);
+        setProblemsList(mapProblemsWithHistory(catalogItems, safeRecords));
+      } catch {
+        if (active) setLoadError("Could not load your progress. Please try again.");
+      }
     }
     loadProblems();
     return () => { active = false; };
@@ -988,6 +963,15 @@ function ProblemsPage({ userName = "Your name", isAuthenticated = false, onOpenP
 
   const hardTotal = useMemo(() => problemsList.filter((p) => p.difficulty === "Hard").length, [problemsList]);
   const hardSolved = useMemo(() => problemsList.filter((p) => p.difficulty === "Hard" && p.status === "Solved").length, [problemsList]);
+
+  const allTopics = useMemo(
+    () => ["All", ...new Set(problemsList.flatMap((problem) => problem.topics))],
+    [problemsList],
+  );
+  const visualizerCount = useMemo(
+    () => problemsList.filter((problem) => problem.hasVisualizer).length,
+    [problemsList],
+  );
 
   const filteredProblems = useMemo(() => {
     return sortProblems(filterProblems(problemsList, filters), filters.sort);
@@ -1076,7 +1060,7 @@ function ProblemsPage({ userName = "Your name", isAuthenticated = false, onOpenP
           medTotal={medTotal}
           hardSolved={hardSolved}
           hardTotal={hardTotal}
-          visualizerCount={problemsList.filter((problem) => problem.hasVisualizer).length}
+          visualizerCount={visualizerCount}
           onPickRandom={handlePickRandom}
         />
 
@@ -1085,7 +1069,7 @@ function ProblemsPage({ userName = "Your name", isAuthenticated = false, onOpenP
         <div className="problems-main-layout">
           <div className="problems-primary-column">
             <FilterBar
-              topics={["All", ...new Set(problemsList.flatMap((problem) => problem.topics))]}
+              topics={allTopics}
               filters={filters}
               onSearchChange={handleSearchChange}
               onDifficultyChange={handleDifficultyChange}
@@ -1097,33 +1081,35 @@ function ProblemsPage({ userName = "Your name", isAuthenticated = false, onOpenP
             />
 
             <section className="problem-table-container" aria-label="Problems list">
-              <div className="problem-table-header" aria-hidden="true">
-                <span className="col-status">Status</span>
-                <span className="col-title">Title &amp; Tags</span>
-                <span className="col-visualizer">Trace</span>
-                <span className="col-difficulty">Difficulty</span>
-                <span className="col-acceptance">Acceptance</span>
-                <span className="col-action">Action</span>
-              </div>
+              <div className="problem-table-scroll">
+                <div className="problem-table-header" aria-hidden="true">
+                  <span className="col-status">Status</span>
+                  <span className="col-title">Title &amp; Tags</span>
+                  <span className="col-visualizer">Trace</span>
+                  <span className="col-difficulty">Difficulty</span>
+                  <span className="col-acceptance">Acceptance</span>
+                  <span className="col-action">Action</span>
+                </div>
 
-              <div className="problem-table-body">
-                {visibleProblems.length > 0 ? (
-                  visibleProblems.map((prob) => (
-                    <ProblemRow
-                      key={prob.id}
-                      problem={prob}
-                      onSolve={handleSolve}
-                      onVisualizer={handleOpenVisualizer}
-                    />
-                  ))
-                ) : (
-                  <div className="problem-table-empty">
-                    <p>{isLoading ? "Loading problems…" : loadError ? "Problem data is unavailable." : "No problems match the current filter."}</p>
-                    <button type="button" className="filter-reset-btn" onClick={handleResetFilters}>
-                      Clear all filters
-                    </button>
-                  </div>
-                )}
+                <div className="problem-table-body">
+                  {visibleProblems.length > 0 ? (
+                    visibleProblems.map((prob) => (
+                      <ProblemRow
+                        key={prob.id}
+                        problem={prob}
+                        onSolve={handleSolve}
+                        onVisualizer={handleOpenVisualizer}
+                      />
+                    ))
+                  ) : (
+                    <div className="problem-table-empty">
+                      <p>{isLoading ? "Loading problems…" : loadError ? "Problem data is unavailable." : "No problems match the current filter."}</p>
+                      <button type="button" className="filter-reset-btn" onClick={handleResetFilters}>
+                        Clear all filters
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div className="problem-table-footer">

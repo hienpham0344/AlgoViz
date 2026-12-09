@@ -202,6 +202,9 @@
 }
 
 .profile-badges span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 3px 10px;
   border-radius: 14px;
   background: #f1f3f4;
@@ -278,39 +281,7 @@
   color: #202124;
 }
 
-/* Icons */
-.profile-icon {
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  background: currentColor;
-  -webkit-mask: var(--profile-icon) center/contain no-repeat;
-  mask: var(--profile-icon) center/contain no-repeat;
-}
-
-.profile-icon--edit {
-  --profile-icon: url("/problem-icons/details/workspace-edit.svg");
-}
-
-.profile-icon--share {
-  --profile-icon: url("/problem-icons/details/share.svg");
-}
-
-.profile-icon--stats {
-  --profile-icon: url("/problem-icons/analyze/test-specification.svg");
-}
-
-.profile-icon--clock {
-  --profile-icon: url("/problem-icons/analyze/status-dot.svg");
-}
-
-.profile-icon--bolt {
-  --profile-icon: url("/problem-icons/analyze/evaluate-spark.svg");
-}
-
-.profile-icon--check {
-  --profile-icon: url("/problem-icons/analyze/submit-check.svg");
-}
+/* Icons rendered via lucide-react */
 
 /* Statistics Section */
 .profile-section {
@@ -1153,6 +1124,10 @@
 }
 
 @media (max-width: 768px) {
+  .profile-shell,
+  .profile-nav-shell {
+    width: min(calc(100% - 28px), 1440px);
+  }
   .profile-header-card {
     flex-direction: column;
     align-items: flex-start;
@@ -1232,5 +1207,23 @@
 
 [data-theme="dark"] .heat-level-0 {
   background: #242938 !important;
+}
+
+[data-theme="dark"] .heat-level-1 {
+  background: #0e4429 !important;
+}
+
+[data-theme="dark"] .heat-level-2 {
+  background: #006d32 !important;
+}
+
+[data-theme="dark"] .heat-level-3 {
+  background: #26a641 !important;
+  box-shadow: 0 0 4px rgba(38, 166, 65, 0.35);
+}
+
+[data-theme="dark"] .heat-level-4 {
+  background: #39d353 !important;
+  box-shadow: 0 0 7px rgba(57, 211, 83, 0.55);
 }
 

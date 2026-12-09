@@ -1,4 +1,27 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  ArrowUpDown,
+  BarChart3,
+  BookOpen,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronUp,
+  Clock,
+  Code2,
+  Copy,
+  FileText,
+  LayoutGrid,
+  Lightbulb,
+  Lock,
+  Maximize2,
+  Minus,
+  Play,
+  RotateCcw,
+  Sparkles,
+  SquareSplitVertical,
+  Zap,
+} from "lucide-react";
 import AlgoMasterVisualizer from "../visualizer/AlgoMasterVisualizer.jsx";
 import SmoothSortVisualizer from "../visualizer/SmoothSortVisualizer.jsx";
 import UserCodeVisualizer from "./UserCodeVisualizer.jsx";
@@ -910,7 +933,7 @@ function ProblemDetailsPage({ problemId = 1, isAuthenticated = false }) {
       setSubmissionsLoading(true);
       setSubmissionsError("");
       try {
-        const data = await api.getProblemSubmissions(problemId);
+        const data = await api.getProblemSubmissions(problemId, { force: reloadKey > 0 });
         if (!Array.isArray(data)) throw new Error("Invalid submissions response.");
         if (active) {
           setSubmissionsList(data.map(mapSubmission));
@@ -934,7 +957,7 @@ function ProblemDetailsPage({ problemId = 1, isAuthenticated = false }) {
       setSampleNotice("");
       const fallback = DEFAULT_PROBLEMS[problemId] || buildGenericProblem(problemId);
       try {
-        const data = await api.getProblemById(problemId);
+        const data = await api.getProblemById(problemId, { force: reloadKey > 0 });
         if (!data?.id) throw new Error("Invalid problem response.");
         if (!cancelled) {
           let normalizedConstraints = fallback.constraints;
@@ -1145,9 +1168,7 @@ function ProblemDetailsPage({ problemId = 1, isAuthenticated = false }) {
       <header className="ide-topbar" aria-label="Problem workspace navigation">
         <div className="ide-topbar__left">
           <a href="#problems" className="ide-back-btn" title="Back to problemset">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="15 18 9 12 15 6" />
-            </svg>
+            <ChevronLeft size={15} strokeWidth={2.2} />
             <span>Problemset</span>
           </a>
           <span className="ide-topbar__sep">/</span>
@@ -1168,9 +1189,7 @@ function ProblemDetailsPage({ problemId = 1, isAuthenticated = false }) {
             onClick={handleRunCode}
           >
             {pendingAction === "run" ? <ProgressView size="sm" label="Running…" /> : <>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <polygon points="5 3 19 12 5 21 5 3" />
-              </svg><span>Run</span>
+              <Play size={12} fill="currentColor" aria-hidden="true" /><span>Run</span>
             </>}
           </button>
 
@@ -1181,9 +1200,7 @@ function ProblemDetailsPage({ problemId = 1, isAuthenticated = false }) {
             onClick={handleSubmit}
           >
             {pendingAction === "submit" ? <ProgressView size="sm" label="Judging…" /> : <>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <polyline points="20 6 9 17 4 12" />
-              </svg><span>Submit</span>
+              <Check size={12} strokeWidth={2.5} aria-hidden="true" /><span>Submit</span>
             </>}
           </button>
         </div>
@@ -1208,12 +1225,7 @@ function ProblemDetailsPage({ problemId = 1, isAuthenticated = false }) {
                 className={`lc-tab ${leftTab === "description" ? "is-active" : ""}`}
                 onClick={() => setLeftTab("description")}
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                  <polyline points="14 2 14 8 20 8" />
-                  <line x1="16" y1="13" x2="8" y2="13" />
-                  <line x1="16" y1="17" x2="8" y2="17" />
-                </svg>
+                <FileText size={14} strokeWidth={2.2} />
                 <span>Description</span>
               </button>
 
@@ -1224,10 +1236,7 @@ function ProblemDetailsPage({ problemId = 1, isAuthenticated = false }) {
                 className={`lc-tab ${leftTab === "solution" ? "is-active" : ""}`}
                 onClick={() => setLeftTab("solution")}
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-                  <path d="M22 3h-6a4 4 0 0 1 3-3h7z" />
-                </svg>
+                <BookOpen size={14} strokeWidth={2.2} />
                 <span>Solution</span>
               </button>
 
@@ -1238,10 +1247,7 @@ function ProblemDetailsPage({ problemId = 1, isAuthenticated = false }) {
                 className={`lc-tab ${leftTab === "submissions" ? "is-active" : ""}`}
                 onClick={() => setLeftTab("submissions")}
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="12" r="10" />
-                  <polyline points="12 6 12 12 16 14" />
-                </svg>
+                <Clock size={14} strokeWidth={2.2} />
                 <span>Submissions</span>
                 {submissionsList.length > 0 && (
                   <span className="lc-tab-badge">{submissionsList.length}</span>
@@ -1276,9 +1282,7 @@ function ProblemDetailsPage({ problemId = 1, isAuthenticated = false }) {
                         aria-label="Toggle problem topics"
                       >
                         <span>Topics</span>
-                        <svg className="lc-meta-chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                          <polyline points="6 9 12 15 18 9" />
-                        </svg>
+                        <ChevronDown className="lc-meta-chevron" size={10} strokeWidth={2.5} aria-hidden="true" />
                       </button>
                       {showTopics && (
                         <div className="lc-meta-tags-popup" role="menu">
@@ -1308,23 +1312,15 @@ function ProblemDetailsPage({ problemId = 1, isAuthenticated = false }) {
                         aria-expanded={showCompanies}
                         aria-label="Toggle target companies"
                       >
-                        <svg className="lc-lock-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                        </svg>
+                        <Lock className="lc-lock-icon" size={11} strokeWidth={2.2} aria-hidden="true" />
                         <span>Companies</span>
-                        <svg className="lc-meta-chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                          <polyline points="6 9 12 15 18 9" />
-                        </svg>
+                        <ChevronDown className="lc-meta-chevron" size={10} strokeWidth={2.5} aria-hidden="true" />
                       </button>
                       {showCompanies && (
                         <div className="lc-meta-tags-popup lc-meta-tags-popup--companies" role="menu">
                           <div className="lc-meta-popup-header">
                             <div className="lc-meta-popup-title">
-                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                              </svg>
+                              <Lock size={12} strokeWidth={2.2} aria-hidden="true" />
                               <span>Target Companies</span>
                             </div>
                             <span className="lc-locked-badge">Locked</span>
@@ -1333,9 +1329,7 @@ function ProblemDetailsPage({ problemId = 1, isAuthenticated = false }) {
                           <div className="lc-meta-popup-chips">
                             {currentProblem.companies.map((c, idx) => (
                               <span key={idx} className="lc-tag-chip lc-tag-chip--locked" title={`${c} (Locked)`}>
-                                <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                  <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
-                                </svg>
+                                <Lock size={9} aria-hidden="true" />
                                 {c}
                               </span>
                             ))}
@@ -1356,7 +1350,8 @@ function ProblemDetailsPage({ problemId = 1, isAuthenticated = false }) {
                       className={`lc-hint-btn ${hintOpen ? "is-open" : ""}`}
                       onClick={() => setHintOpen(!hintOpen)}
                     >
-                      <span>💡 Hint 1</span>
+                      <Lightbulb size={13} strokeWidth={2.2} aria-hidden="true" />
+                      <span>Hint 1</span>
                     </button>
                     )}
                   </div>
@@ -1407,7 +1402,7 @@ function ProblemDetailsPage({ problemId = 1, isAuthenticated = false }) {
                   {/* AlgoMaster Visualizer Banner Callout */}
                   {hasReferenceTrace(currentProblem.id) && <div className="lc-visualizer-callout">
                     <div className="callout-left">
-                      <span className="callout-icon">⚡</span>
+                      <span className="callout-icon"><Zap size={16} strokeWidth={2.2} aria-hidden="true" /></span>
                       <div>
                         <strong>AlgoViz Interactive Visualizer</strong>
                         <p>Watch this algorithm execute step-by-step with array animations and synchronized code!</p>
@@ -1480,7 +1475,7 @@ function ProblemDetailsPage({ problemId = 1, isAuthenticated = false }) {
                   <div className="solution-embedded-visualizer">
                     <div className="embedded-vis-header">
                       <div className="embedded-vis-header-left">
-                        <span className="embedded-vis-icon">⚡</span>
+                        <span className="embedded-vis-icon"><Zap size={15} strokeWidth={2.2} aria-hidden="true" /></span>
                         <div>
                           <h4 className="embedded-vis-title">Interactive Algorithm Visualizer</h4>
                           <span className="embedded-vis-subtitle">Pre-setup optimal solution trace with synchronized code walkthrough</span>
@@ -1502,11 +1497,7 @@ function ProblemDetailsPage({ problemId = 1, isAuthenticated = false }) {
                     <div className="complexity-analysis-header">
                       <div className="complexity-title-group">
                         <span className="complexity-header-icon" aria-hidden="true">
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                            <line x1="18" y1="20" x2="18" y2="10" />
-                            <line x1="12" y1="20" x2="12" y2="4" />
-                            <line x1="6" y1="20" x2="6" y2="14" />
-                          </svg>
+                          <BarChart3 size={15} strokeWidth={2.5} />
                         </span>
                         <h4>Complexity Analysis (Độ phức tạp thuật toán)</h4>
                       </div>
@@ -1519,10 +1510,7 @@ function ProblemDetailsPage({ problemId = 1, isAuthenticated = false }) {
                         <div className="complexity-item-top">
                           <div className="complexity-item-meta">
                             <span className="complexity-type-icon complexity-type-icon--time" aria-hidden="true">
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                                <circle cx="12" cy="12" r="10" />
-                                <polyline points="12 6 12 12 16 14" />
-                              </svg>
+                              <Clock size={14} strokeWidth={2.4} />
                             </span>
                             <span className="complexity-type-label">Time Complexity (Thời gian)</span>
                           </div>
@@ -1538,11 +1526,7 @@ function ProblemDetailsPage({ problemId = 1, isAuthenticated = false }) {
                         <div className="complexity-item-top">
                           <div className="complexity-item-meta">
                             <span className="complexity-type-icon complexity-type-icon--space" aria-hidden="true">
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-                                <line x1="12" y1="4" x2="12" y2="20" />
-                                <line x1="4" y1="12" x2="20" y2="12" />
-                              </svg>
+                              <LayoutGrid size={14} strokeWidth={2.4} />
                             </span>
                             <span className="complexity-type-label">Space Complexity (Bộ nhớ)</span>
                           </div>
@@ -1599,7 +1583,7 @@ function ProblemDetailsPage({ problemId = 1, isAuthenticated = false }) {
                   <div className="solution-embedded-visualizer">
                     <div className="embedded-vis-header">
                       <div className="embedded-vis-header-left">
-                        <span className="embedded-vis-icon">⚡</span>
+                        <span className="embedded-vis-icon"><Zap size={15} strokeWidth={2.2} aria-hidden="true" /></span>
                         <div>
                           <h3 className="embedded-vis-title">Sorting Algorithm Visualizer</h3>
                           <span className="embedded-vis-subtitle">Interactive array sorting trace with live AST/JDI sync</span>
@@ -1649,10 +1633,7 @@ function ProblemDetailsPage({ problemId = 1, isAuthenticated = false }) {
                           disabled={!sol.codeSnippet || !RUNNER_LANGUAGES.some((item) => languageKey(item) === languageKey(sol.language))}
                           onClick={() => handleLoadSolutionToEditor(sol)}
                         >
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                            <polyline points="16 18 22 12 16 6" />
-                            <polyline points="8 6 2 12 8 18" />
-                          </svg>
+                          <Code2 size={12} strokeWidth={2.5} />
                           <span>Load into Editor</span>
                         </button>
                       </div>
@@ -1691,9 +1672,7 @@ function ProblemDetailsPage({ problemId = 1, isAuthenticated = false }) {
                         <tr key={sub.id} className="submission-row">
                           <td>
                             <span className={`sub-status-pill ${sub.completed ? "sub-status-pill--accepted" : "sub-status-pill--failed"}`}>
-                              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                                <polyline points="20 6 9 17 4 12" />
-                              </svg>
+                              <Check size={11} strokeWidth={3} />
                               <span>{sub.status}</span>
                             </span>
                           </td>
@@ -1747,10 +1726,7 @@ function ProblemDetailsPage({ problemId = 1, isAuthenticated = false }) {
                   onClick={handleResetCode}
                   title="Reset code to the provided template"
                 >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                    <polyline points="1 4 1 10 7 10" />
-                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
-                  </svg>
+                  <RotateCcw size={12} strokeWidth={2.2} />
                   <span>Reset</span>
                 </button>
                 <button
@@ -1759,10 +1735,7 @@ function ProblemDetailsPage({ problemId = 1, isAuthenticated = false }) {
                   onClick={handleCopyCode}
                   title="Copy code to clipboard"
                 >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                  </svg>
+                  <Copy size={12} strokeWidth={2.2} />
                   <span>Copy</span>
                 </button>
               </div>
@@ -1822,9 +1795,7 @@ function ProblemDetailsPage({ problemId = 1, isAuthenticated = false }) {
                   className="runner-resizer-handle-btn"
                   aria-hidden="true"
                 >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 4v16M8 8l4-4 4 4m-8 8 4 4 4-4" />
-                  </svg>
+                  <ArrowUpDown size={14} strokeWidth={2.2} />
                 </div>
                 {isDraggingRunner && (
                   <div className="runner-resizer-badge" aria-hidden="true">
@@ -1867,7 +1838,7 @@ function ProblemDetailsPage({ problemId = 1, isAuthenticated = false }) {
                       className={`runner-tab runner-tab--visualize ${runnerTab === "visualize" ? "is-active" : ""}`}
                       onClick={() => handleTabChangeWithComfort("visualize")}
                     >
-                      <span className="runner-vis-tab-icon">✨</span>
+                      <span className="runner-vis-tab-icon"><Sparkles size={13} strokeWidth={2.2} aria-hidden="true" /></span>
                       <span>Visualize</span>
                       {executionResult && (
                         <span className="runner-vis-ready-tag">Ready</span>
@@ -1885,9 +1856,7 @@ function ProblemDetailsPage({ problemId = 1, isAuthenticated = false }) {
                         title="Thu nhỏ tối thiểu (36px)"
                         aria-label="Thu nhỏ tối thiểu"
                       >
-                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
-                          <line x1="5" y1="18" x2="19" y2="18" />
-                        </svg>
+                        <Minus size={11} strokeWidth={2.4} />
                       </button>
                       <button
                         type="button"
@@ -1896,10 +1865,7 @@ function ProblemDetailsPage({ problemId = 1, isAuthenticated = false }) {
                         title="Độ cao chuẩn (38%)"
                         aria-label="Độ cao chuẩn"
                       >
-                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
-                          <line x1="4" y1="12" x2="20" y2="12" />
-                          <rect x="4" y="5" width="16" height="14" rx="2" />
-                        </svg>
+                        <SquareSplitVertical size={11} strokeWidth={2.4} />
                       </button>
                       <button
                         type="button"
@@ -1908,9 +1874,7 @@ function ProblemDetailsPage({ problemId = 1, isAuthenticated = false }) {
                         title="Mở rộng Visualize (68%)"
                         aria-label="Mở rộng Visualize"
                       >
-                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
-                          <polyline points="18 15 12 9 6 15" />
-                        </svg>
+                        <ChevronUp size={11} strokeWidth={2.4} />
                       </button>
                       <button
                         type="button"
@@ -1919,12 +1883,7 @@ function ProblemDetailsPage({ problemId = 1, isAuthenticated = false }) {
                         title="Toàn màn hình Runner (88%)"
                         aria-label="Toàn màn hình Runner"
                       >
-                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
-                          <polyline points="15 3 21 3 21 9" />
-                          <polyline points="9 21 3 21 3 15" />
-                          <line x1="21" y1="3" x2="14" y2="10" />
-                          <line x1="3" y1="21" x2="10" y2="14" />
-                        </svg>
+                        <Maximize2 size={11} strokeWidth={2.4} />
                       </button>
                     </div>
 
@@ -1936,13 +1895,9 @@ function ProblemDetailsPage({ problemId = 1, isAuthenticated = false }) {
                       aria-label={isRunnerExpanded ? "Thu gọn Runner" : "Mở rộng Runner"}
                     >
                       {isRunnerExpanded ? (
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
-                          <polyline points="4 14 12 6 20 14" />
-                        </svg>
+                        <ChevronUp size={12} strokeWidth={2.4} />
                       ) : (
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
-                          <polyline points="4 10 12 18 20 10" />
-                        </svg>
+                        <ChevronDown size={12} strokeWidth={2.4} />
                       )}
                       <span>{isRunnerExpanded ? "Thu gọn" : "Mở rộng"}</span>
                     </button>
