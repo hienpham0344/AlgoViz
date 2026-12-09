@@ -8,6 +8,7 @@ import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.cache.caffeine.CaffeineCacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.Ordered;
 
 import java.util.concurrent.TimeUnit;
 
@@ -18,7 +19,7 @@ import java.util.concurrent.TimeUnit;
  */
 @Slf4j
 @Configuration
-@EnableCaching
+@EnableCaching(order = Ordered.LOWEST_PRECEDENCE - 1)
 public class CacheConfig {
 
     public static final String PROBLEMS_LIST_CACHE = "problems_list";
@@ -37,20 +38,33 @@ public class CacheConfig {
 
     @Bean
     public CacheManager cacheManager() {
-        long effectiveCatalogTtl = catalogTtlMinutes > 0 ? catalogTtlMinutes : defaultTtlMinutes;
-        log.info("Initializing Caffeine CacheManager: catalogTTL = {} min, MaxSize = {}", effectiveCatalogTtl, defaultMaxSize);
+        long effectiveDetailTtl = defaultTtlMinutes > 0 ? defaultTtlMinutes : 10L;
+        long effectiveCatalogTtl = catalogTtlMinutes > 0 ? catalogTtlMinutes : effectiveDetailTtl;
+        log.info("Initializing Caffeine CacheManager: detailTTL = {} min, catalogTTL = {} min, MaxSize = {}",
+                effectiveDetailTtl, effectiveCatalogTtl, defaultMaxSize);
 
-        CaffeineCacheManager cacheManager = new CaffeineCacheManager(
-                PROBLEMS_LIST_CACHE,
+        CaffeineCacheManager cacheManager = new CaffeineCacheManager();
+        cacheManager.setCaffeine(Caffeine.newBuilder()
+                .expireAfterWrite(effectiveDetailTtl, TimeUnit.MINUTES)
+                .maximumSize(defaultMaxSize)
+                .recordStats());
+
+        cacheManager.registerCustomCache(PROBLEMS_LIST_CACHE, Caffeine.newBuilder()
+                .expireAfterWrite(effectiveCatalogTtl, TimeUnit.MINUTES)
+                .maximumSize(defaultMaxSize)
+                .recordStats()
+                .build());
+        for (String detailCache : new String[]{
                 LEGACY_PROBLEM_DETAIL_CACHE,
                 PROBLEM_DETAIL_CACHE,
                 PROBLEM_DETAIL_SLUG_CACHE
-        );
-
-        cacheManager.setCaffeine(Caffeine.newBuilder()
-                .expireAfterWrite(effectiveCatalogTtl, TimeUnit.MINUTES)
-                .maximumSize(defaultMaxSize)
-                .recordStats());
+        }) {
+            cacheManager.registerCustomCache(detailCache, Caffeine.newBuilder()
+                    .expireAfterWrite(effectiveDetailTtl, TimeUnit.MINUTES)
+                    .maximumSize(defaultMaxSize)
+                    .recordStats()
+                    .build());
+        }
 
         return cacheManager;
     }

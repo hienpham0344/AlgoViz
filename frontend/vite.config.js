@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
 const backendTarget = process.env.VITE_BACKEND_URL || 'http://localhost:8080'
+const backendOrigin = new URL(backendTarget).origin
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -16,7 +17,7 @@ export default defineConfig({
         configure: (proxy) => {
           proxy.on('proxyReq', (proxyReq) => {
             if (proxyReq.getHeader('origin')) {
-              proxyReq.setHeader('origin', backendTarget);
+              proxyReq.setHeader('origin', backendOrigin);
             }
           });
         },

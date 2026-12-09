@@ -12,7 +12,7 @@ const ProblemDetailsPage = lazy(() => import("./features/problems/problemDetails
 import ApiState from "./components/ApiState.jsx";
 import { NavigationBar } from "./components/index.js";
 
-import { clearAuthData, getToken } from "./services/api.js";
+import { clearApiCache, clearAuthData, getToken } from "./services/api.js";
 
 const AUTH_STORAGE_KEY = "algoviz-auth";
 const USER_NAME_STORAGE_KEY = "algoviz-user-name";
@@ -83,7 +83,13 @@ function App() {
     const handleProfileUpdate = () =>
       setUserName(getToken() ? localStorage.getItem(USER_NAME_STORAGE_KEY) || "Developer" : "Guest");
     const handleStorage = (event) => {
-      if (event.key === "algoviz-token" || event.key === AUTH_STORAGE_KEY || event.key === null) {
+      if (
+        event.key === "algoviz-token"
+        || event.key === AUTH_STORAGE_KEY
+        || event.key === "algoviz-user"
+        || event.key === null
+      ) {
+        clearApiCache("usr:");
         setIsAuthenticated(localStorage.getItem(AUTH_STORAGE_KEY) === "true" && Boolean(getToken()));
         handleProfileUpdate();
       }

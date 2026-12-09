@@ -290,10 +290,12 @@ test("sessionStorage persists problems cache across reloads and stays synced on 
   await api.getProblems();
   await api.getProfile();
   assert.ok(sessionMap.has("algoviz-api-cache:pub:problems:list::"));
-  assert.ok(sessionMap.has("algoviz-api-cache:usr:tok-5:profile"));
+  const userSessionKeys = [...sessionMap.keys()].filter((k) => k.startsWith("algoviz-api-cache:usr:") && k.endsWith(":profile"));
+  assert.equal(userSessionKeys.length, 1);
+  assert.equal(userSessionKeys[0].includes("tok-5"), false);
 
   clearAuthData();
-  assert.equal(sessionMap.has("algoviz-api-cache:usr:tok-5:profile"), false);
+  assert.equal([...sessionMap.keys()].some((k) => k.startsWith("algoviz-api-cache:usr:")), false);
   assert.equal(sessionMap.has("algoviz-api-cache:pub:problems:list::"), true);
 
   // Import a fresh view using existing sessionStorage without calling fetch again for problems
@@ -301,4 +303,23 @@ test("sessionStorage persists problems cache across reloads and stays synced on 
   assert.equal(cachedProblems.length, 1);
   assert.equal(listCalls, 1);
   assert.equal(profileCalls, 1);
+});
+
+test("empty 200 responses resolve cleanly and cached results isolate caller mutations", async () => {
+  setAuthData("tok-6", { id: 42, username: "dev" }, "ref-6");
+  globalThis.fetch = async (url, options = {}) => {
+    if (url === "/api/problems") {
+      return json([{ id: 1, title: "Two Sum" }]);
+    }
+    if (url === "/api/users/password" && options.method === "PUT") {
+      return new Response("", { status: 200 });
+    }
+    return json({}, 404);
+  };
+
+  await api.changePassword("old", "new");
+  const first = await api.getProblems();
+  first.push({ id: 2, title: "Mutated" });
+  const second = await api.getProblems();
+  assert.deepEqual(second, [{ id: 1, title: "Two Sum" }]);
 });

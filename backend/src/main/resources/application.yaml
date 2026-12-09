@@ -30,7 +30,7 @@ spring:
         prepareThreshold: 0
         preparedStatementCacheQueries: 0
         connectTimeout: 5
-        socketTimeout: 15
+        socketTimeout: ${ALGOVIZ_DB_SOCKET_TIMEOUT_SEC:30}
   h2:
     console:
       enabled: true

@@ -9,8 +9,13 @@ const SESSION_CACHE_PREFIX = "algoviz-api-cache:";
 const responseCache = new Map();
 const inFlightRequests = new Map();
 
-const userCachePrefix = () => `usr:${getToken() || "anon"}:`;
-const userCacheKey = (key) => `${userCachePrefix()}${key}`;
+function getLocalStore() {
+  try {
+    return typeof localStorage !== "undefined" ? localStorage : null;
+  } catch {
+    return null;
+  }
+}
 
 function getSessionStore() {
   try {
@@ -20,11 +25,39 @@ function getSessionStore() {
   }
 }
 
+function hashScopeToken(token) {
+  let hash = 2166136261;
+  for (let i = 0; i < token.length; i++) {
+    hash ^= token.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(36);
+}
+
+const getUserScope = () => {
+  const token = getToken();
+  if (!token) return "anon";
+  const user = getUserData();
+  if (user?.id !== undefined && user?.id !== null) return `id:${user.id}`;
+  if (user?.username) return `u:${user.username}`;
+  return `t:${hashScopeToken(token)}`;
+};
+const userCachePrefix = () => `usr:${getUserScope()}:`;
+const userCacheKey = (key) => `${userCachePrefix()}${key}`;
+
+function cloneCacheValue(value) {
+  if (value === null || typeof value !== "object") return value;
+  if (typeof structuredClone === "function") {
+    try { return structuredClone(value); } catch { /* fallback */ }
+  }
+  try { return JSON.parse(JSON.stringify(value)); } catch { return value; }
+}
+
 function readCacheEntry(key) {
   const now = Date.now();
   const mem = responseCache.get(key);
   if (mem) {
-    if (mem.expiresAt > now) return mem.value;
+    if (mem.expiresAt > now) return cloneCacheValue(mem.value);
     responseCache.delete(key);
   }
   const store = getSessionStore();
@@ -36,7 +69,7 @@ function readCacheEntry(key) {
     const parsed = JSON.parse(raw);
     if (parsed && parsed.expiresAt > now) {
       responseCache.set(key, parsed);
-      return parsed.value;
+      return cloneCacheValue(parsed.value);
     }
     store.removeItem(storageKey);
   } catch {
@@ -46,7 +79,8 @@ function readCacheEntry(key) {
 }
 
 function writeCacheEntry(key, value, ttlMs) {
-  const entry = { value, expiresAt: Date.now() + ttlMs };
+  const cloned = cloneCacheValue(value);
+  const entry = { value: cloned, expiresAt: Date.now() + ttlMs };
   responseCache.set(key, entry);
   const store = getSessionStore();
   if (!store) return;
@@ -65,6 +99,15 @@ function writeCacheEntry(key, value, ttlMs) {
       }
       store.setItem(storageKey, serialized);
     } catch { /* ignore storage quota limits */ }
+  }
+}
+
+function removeExactCacheKey(key) {
+  responseCache.delete(key);
+  inFlightRequests.delete(key);
+  const store = getSessionStore();
+  if (store) {
+    try { store.removeItem(`${SESSION_CACHE_PREFIX}${key}`); } catch { /* ignore */ }
   }
 }
 
@@ -100,29 +143,35 @@ export function clearApiCache(prefix = "") {
   }
 }
 
-function cachedRequest(key, ttlMs, fetcher, { force = false } = {}) {
+function cachedRequest(keyOrFn, ttlMs, fetcher, { force = false } = {}) {
+  const resolveKey = typeof keyOrFn === "function" ? keyOrFn : () => keyOrFn;
+  const initialKey = resolveKey();
   if (!force) {
-    const cached = readCacheEntry(key);
+    const cached = readCacheEntry(initialKey);
     if (cached !== undefined) return Promise.resolve(cached);
-    const existing = inFlightRequests.get(key);
+    const existing = inFlightRequests.get(initialKey);
     if (existing) return existing;
   }
 
   const promise = Promise.resolve()
     .then(fetcher)
     .then((data) => {
-      if (inFlightRequests.get(key) === promise) {
-        writeCacheEntry(key, data, ttlMs);
+      if (inFlightRequests.get(initialKey) === promise) {
+        const finalKey = resolveKey();
+        if (finalKey !== initialKey) {
+          removeExactCacheKey(initialKey);
+        }
+        writeCacheEntry(finalKey, data, ttlMs);
       }
-      return data;
+      return cloneCacheValue(data);
     })
     .finally(() => {
-      if (inFlightRequests.get(key) === promise) {
-        inFlightRequests.delete(key);
+      if (inFlightRequests.get(initialKey) === promise) {
+        inFlightRequests.delete(initialKey);
       }
     });
 
-  inFlightRequests.set(key, promise);
+  inFlightRequests.set(initialKey, promise);
   return promise;
 }
 
@@ -132,40 +181,51 @@ function prependSubmissionCache(key, result) {
   if (Array.isArray(existing) && result?.id) {
     writeCacheEntry(key, [result, ...existing.filter((item) => item.id !== result.id)], USER_CACHE_TTL_MS);
   } else {
-    clearApiCache(key);
+    removeExactCacheKey(key);
   }
 }
 
 export const getToken = () => {
-  const token = localStorage.getItem(TOKEN_KEY);
+  const store = getLocalStore();
+  if (!store) return null;
+  const token = store.getItem(TOKEN_KEY);
   return token && !/^(guest|offline)-session-/.test(token) ? token : null;
 };
-export const getRefreshToken = () => localStorage.getItem(REFRESH_TOKEN_KEY);
+export const getRefreshToken = () => getLocalStore()?.getItem(REFRESH_TOKEN_KEY) ?? null;
 export const getUserData = () => {
-  try { return JSON.parse(localStorage.getItem(USER_KEY) || "null"); }
+  const store = getLocalStore();
+  if (!store) return null;
+  try { return JSON.parse(store.getItem(USER_KEY) || "null"); }
   catch { return null; }
 };
 
 export function setAuthData(token, user, refreshToken) {
-  if (token) localStorage.setItem(TOKEN_KEY, token);
-  if (refreshToken) localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+  const store = getLocalStore();
+  if (!store) return;
+  if (token) store.setItem(TOKEN_KEY, token);
+  if (refreshToken) store.setItem(REFRESH_TOKEN_KEY, refreshToken);
   if (user) {
-    localStorage.setItem(USER_KEY, JSON.stringify(user));
-    localStorage.setItem("algoviz-user-name", user.fullName || user.username || "");
+    store.setItem(USER_KEY, JSON.stringify(user));
+    store.setItem("algoviz-user-name", user.fullName || user.username || "");
   }
-  localStorage.setItem("algoviz-auth", "true");
+  store.setItem("algoviz-auth", "true");
 }
 
 export function clearAuthData() {
-  [TOKEN_KEY, REFRESH_TOKEN_KEY, USER_KEY, "algoviz-user-name", "algoviz-user-profile"]
-    .forEach((key) => localStorage.removeItem(key));
-  localStorage.setItem("algoviz-auth", "false");
+  const store = getLocalStore();
+  if (store) {
+    [TOKEN_KEY, REFRESH_TOKEN_KEY, USER_KEY, "algoviz-user-name", "algoviz-user-profile"]
+      .forEach((key) => store.removeItem(key));
+    store.setItem("algoviz-auth", "false");
+  }
   clearApiCache("usr:");
 }
 
 function expireSession() {
   clearAuthData();
-  window.dispatchEvent(new Event("algoviz:logout"));
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event("algoviz:logout"));
+  }
 }
 
 let refreshPromise = null;
@@ -214,15 +274,29 @@ async function request(endpoint, options = {}, settings = {}) {
     return request(endpoint, options, { ...settings, retry: true });
   }
   if (response.status === 204) return null;
-  const data = await response.json().catch(() => null);
+  const rawText = await response.text();
+  const contentType = response.headers?.get?.("content-type") || "";
+  let data = null;
+  if (rawText) {
+    if (!contentType || contentType.includes("json")) {
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        data = null;
+      }
+    } else if (response.ok) {
+      return rawText;
+    }
+  }
   if (!response.ok) {
     if (response.status === 401 && !settings.public) expireSession();
     const details = data?.data && typeof data.data === "object"
       ? Object.values(data.data).filter((value) => typeof value === "string").join(". ") : "";
-    const error = new Error(details || data?.message || data?.error || `Request failed (${response.status}).`);
+    const error = new Error(details || data?.message || data?.error || (rawText && !data ? rawText : "") || `Request failed (${response.status}).`);
     error.status = response.status;
     throw error;
   }
+  if (!rawText) return null;
   if (data === null) throw new Error("The server returned an invalid response. Please try again.");
   return data;
 }
@@ -276,17 +350,17 @@ export const api = {
     });
     prependSubmissionCache(userCacheKey("submissions:history"), result);
     prependSubmissionCache(userCacheKey(`submissions:problem:${problemId}`), result);
-    clearApiCache(userCacheKey("profile"));
+    removeExactCacheKey(userCacheKey("profile"));
     return result;
   },
   getSubmissionHistory: (options = {}) => cachedRequest(
-    userCacheKey("submissions:history"),
+    () => userCacheKey("submissions:history"),
     USER_CACHE_TTL_MS,
     () => request("/submissions/history"),
     options,
   ),
   getProblemSubmissions: (problemId, options = {}) => cachedRequest(
-    userCacheKey(`submissions:problem:${problemId}`),
+    () => userCacheKey(`submissions:problem:${problemId}`),
     USER_CACHE_TTL_MS,
     () => request(`/submissions/problem/${problemId}`),
     options,
@@ -314,26 +388,26 @@ export const api = {
       if (Array.isArray(existing)) {
         writeCacheEntry(key, existing.filter((item) => item.id !== id), USER_CACHE_TTL_MS);
       } else {
-        clearApiCache(key);
+        removeExactCacheKey(key);
       }
     }
     for (const key of [...inFlightRequests.keys()]) {
       if (key.startsWith(subPrefix)) inFlightRequests.delete(key);
     }
-    clearApiCache(userCacheKey("profile"));
+    removeExactCacheKey(userCacheKey("profile"));
     return res;
   },
   analyzeCode: (code, language = "python", problemContext = "") => request("/ai/analyze", {
     method: "POST", body: JSON.stringify({ code, language, problemContext }),
   }, { public: true }),
   getProfile: (options = {}) => cachedRequest(
-    userCacheKey("profile"),
+    () => userCacheKey("profile"),
     USER_CACHE_TTL_MS,
     () => request("/users/me"),
     options,
   ),
   getLearningProgress: (options = {}) => cachedRequest(
-    userCacheKey("learning-progress"),
+    () => userCacheKey("learning-progress"),
     USER_CACHE_TTL_MS,
     () => request("/users/learning-progress"),
     options,
@@ -363,7 +437,9 @@ export const api = {
     const profileKey = userCacheKey("profile");
     writeCacheEntry(profileKey, user, USER_CACHE_TTL_MS);
     inFlightRequests.delete(profileKey);
-    window.dispatchEvent(new Event("algoviz:profile-updated"));
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("algoviz:profile-updated"));
+    }
     return user;
   },
   changePassword: (currentPassword, newPassword) => request("/users/password", {

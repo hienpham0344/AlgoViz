@@ -35,15 +35,23 @@ public class LegacyProblemService {
     private final ProblemMapper problemMapper;
 
     @Transactional(readOnly = true)
-    @org.springframework.cache.annotation.Cacheable(value = com.aisc.algoviz.config.CacheConfig.PROBLEMS_LIST_CACHE, key = "{#difficulty, #category}")
+    @org.springframework.cache.annotation.Cacheable(
+            value = com.aisc.algoviz.config.CacheConfig.PROBLEMS_LIST_CACHE,
+            key = "{#difficulty == null || #difficulty.isBlank() ? null : #difficulty.trim().toLowerCase(T(java.util.Locale).ROOT), "
+                    + "#category == null || #category.isBlank() ? null : #category.trim().toLowerCase(T(java.util.Locale).ROOT)}",
+            sync = true
+    )
     public List<ProblemDto> getAllProblems(String difficulty, String category) {
+        String normalizedDifficulty = normalizeFilter(difficulty);
+        String normalizedCategory = normalizeFilter(category);
+
         List<LegacyProblemRepository.ProblemSummaryProjection> summaries;
-        if (difficulty != null && category != null) {
-            summaries = legacyProblemRepository.findProblemSummariesByDifficultyAndCategory(difficulty, category);
-        } else if (difficulty != null) {
-            summaries = legacyProblemRepository.findProblemSummariesByDifficulty(difficulty);
-        } else if (category != null) {
-            summaries = legacyProblemRepository.findProblemSummariesByCategory(category);
+        if (normalizedDifficulty != null && normalizedCategory != null) {
+            summaries = legacyProblemRepository.findProblemSummariesByDifficultyAndCategory(normalizedDifficulty, normalizedCategory);
+        } else if (normalizedDifficulty != null) {
+            summaries = legacyProblemRepository.findProblemSummariesByDifficulty(normalizedDifficulty);
+        } else if (normalizedCategory != null) {
+            summaries = legacyProblemRepository.findProblemSummariesByCategory(normalizedCategory);
         } else {
             summaries = legacyProblemRepository.findAllProblemSummaries();
         }
@@ -52,6 +60,13 @@ public class LegacyProblemService {
         return summaries.stream()
                 .map(p -> mapSummaryToDto(p, statsMap.get(p.getId())))
                 .collect(Collectors.toList());
+    }
+
+    private String normalizeFilter(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return value.trim();
     }
 
     @Transactional(readOnly = true)

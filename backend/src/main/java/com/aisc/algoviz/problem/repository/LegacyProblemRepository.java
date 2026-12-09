@@ -32,16 +32,18 @@ public interface LegacyProblemRepository extends JpaRepository<LegacyProblem, Lo
             FROM LegacyProblem p
             """;
 
-    @Query(SUMMARY_SELECT)
+    String SUMMARY_ORDER = " ORDER BY p.id ASC";
+
+    @Query(SUMMARY_SELECT + SUMMARY_ORDER)
     List<ProblemSummaryProjection> findAllProblemSummaries();
 
-    @Query(SUMMARY_SELECT + " WHERE p.difficulty = :difficulty")
+    @Query(SUMMARY_SELECT + " WHERE LOWER(p.difficulty) = LOWER(:difficulty)" + SUMMARY_ORDER)
     List<ProblemSummaryProjection> findProblemSummariesByDifficulty(@Param("difficulty") String difficulty);
 
-    @Query(SUMMARY_SELECT + " WHERE p.category = :category")
+    @Query(SUMMARY_SELECT + " WHERE LOWER(p.category) = LOWER(:category)" + SUMMARY_ORDER)
     List<ProblemSummaryProjection> findProblemSummariesByCategory(@Param("category") String category);
 
-    @Query(SUMMARY_SELECT + " WHERE p.difficulty = :difficulty AND p.category = :category")
+    @Query(SUMMARY_SELECT + " WHERE LOWER(p.difficulty) = LOWER(:difficulty) AND LOWER(p.category) = LOWER(:category)" + SUMMARY_ORDER)
     List<ProblemSummaryProjection> findProblemSummariesByDifficultyAndCategory(
             @Param("difficulty") String difficulty,
             @Param("category") String category);

@@ -86,6 +86,10 @@ public class ProblemServiceImpl implements ProblemService {
 
     @Override
     @Transactional
+    @org.springframework.cache.annotation.CacheEvict(value = {
+            com.aisc.algoviz.config.CacheConfig.PROBLEMS_LIST_CACHE,
+            com.aisc.algoviz.config.CacheConfig.LEGACY_PROBLEM_DETAIL_CACHE
+    }, allEntries = true)
     public ProblemDetailDto createProblem(CreateProblemRequestDto createDto) {
         log.info("Creating new problem: {}", createDto.getTitle());
 
@@ -103,7 +107,12 @@ public class ProblemServiceImpl implements ProblemService {
 
     @Override
     @Transactional
-    @org.springframework.cache.annotation.CacheEvict(value = {com.aisc.algoviz.config.CacheConfig.PROBLEM_DETAIL_CACHE, com.aisc.algoviz.config.CacheConfig.PROBLEM_DETAIL_SLUG_CACHE}, allEntries = true)
+    @org.springframework.cache.annotation.CacheEvict(value = {
+            com.aisc.algoviz.config.CacheConfig.PROBLEMS_LIST_CACHE,
+            com.aisc.algoviz.config.CacheConfig.LEGACY_PROBLEM_DETAIL_CACHE,
+            com.aisc.algoviz.config.CacheConfig.PROBLEM_DETAIL_CACHE,
+            com.aisc.algoviz.config.CacheConfig.PROBLEM_DETAIL_SLUG_CACHE
+    }, allEntries = true)
     public ProblemDetailDto updateProblem(Long id, UpdateProblemRequestDto updateDto) {
         log.info("Updating problem ID: {}", id);
 
@@ -126,7 +135,12 @@ public class ProblemServiceImpl implements ProblemService {
 
     @Override
     @Transactional
-    @org.springframework.cache.annotation.CacheEvict(value = {com.aisc.algoviz.config.CacheConfig.PROBLEM_DETAIL_CACHE, com.aisc.algoviz.config.CacheConfig.PROBLEM_DETAIL_SLUG_CACHE}, allEntries = true)
+    @org.springframework.cache.annotation.CacheEvict(value = {
+            com.aisc.algoviz.config.CacheConfig.PROBLEMS_LIST_CACHE,
+            com.aisc.algoviz.config.CacheConfig.LEGACY_PROBLEM_DETAIL_CACHE,
+            com.aisc.algoviz.config.CacheConfig.PROBLEM_DETAIL_CACHE,
+            com.aisc.algoviz.config.CacheConfig.PROBLEM_DETAIL_SLUG_CACHE
+    }, allEntries = true)
     public void deleteProblem(Long id) {
         log.info("Deleting problem ID: {}", id);
 
@@ -139,6 +153,11 @@ public class ProblemServiceImpl implements ProblemService {
 
     @Override
     @Transactional
+    @org.springframework.cache.annotation.CacheEvict(value = {
+            com.aisc.algoviz.config.CacheConfig.LEGACY_PROBLEM_DETAIL_CACHE,
+            com.aisc.algoviz.config.CacheConfig.PROBLEM_DETAIL_CACHE,
+            com.aisc.algoviz.config.CacheConfig.PROBLEM_DETAIL_SLUG_CACHE
+    }, allEntries = true)
     public SolutionResponseDto addSolutionToProblem(Long problemId, CreateSolutionRequestDto solutionDto) {
         log.info("Adding solution to problem ID: {}", problemId);
 

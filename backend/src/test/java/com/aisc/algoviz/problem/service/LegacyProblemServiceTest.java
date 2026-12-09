@@ -172,4 +172,20 @@ class LegacyProblemServiceTest {
         AppException ex = assertThrows(AppException.class, () -> legacyProblemService.getProblemById(999L));
         assertEquals(ProblemErrorCode.PROBLEM_NOT_FOUND, ex.getErrorCode());
     }
+
+    @Test
+    @DisplayName("Should treat blank filter strings as null and handle null description")
+    void testGetAllProblemsBlankFiltersAndNullDescription() {
+        when(legacyProblemRepository.findAllProblemSummaries()).thenReturn(List.of(
+                summaryProjection(2L, 2, "Add Two Numbers", "Medium", "Linked List", null)));
+        when(submissionRepository.findSubmissionStatsGroupedByProblem()).thenReturn(Collections.emptyList());
+
+        List<ProblemDto> result = legacyProblemService.getAllProblems("   ", "");
+
+        assertEquals(1, result.size());
+        assertNull(result.get(0).getShortDescription());
+        verify(legacyProblemRepository, times(1)).findAllProblemSummaries();
+        verify(legacyProblemRepository, never()).findProblemSummariesByDifficulty(anyString());
+        verify(legacyProblemRepository, never()).findProblemSummariesByCategory(anyString());
+    }
 }

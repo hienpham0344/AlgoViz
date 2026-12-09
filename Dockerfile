@@ -13,12 +13,32 @@ RUN npm run build
 FROM maven:3.9-eclipse-temurin-21 AS backend-build
 WORKDIR /build
 COPY backend/pom.xml ./
-RUN mvn -B -ntp dependency:go-offline
+RUN sh -c 'for attempt in 1 2 3 4; do \
+      mvn -B -ntp \
+        -Dmaven.artifact.threads=2 \
+        -Daether.connector.basic.threads=2 \
+        -Daether.transport.http.retryHandler.count=5 \
+        -Dmaven.wagon.http.retryHandler.count=5 \
+        dependency:go-offline && exit 0; \
+      [ "$attempt" -eq 4 ] && exit 1; \
+      echo "Maven dependency:go-offline attempt $attempt failed, retrying..." >&2; \
+      sleep $((attempt * 15)); \
+    done'
 # The frontend is copied between the sources and the build so edits to Java
 # code do not invalidate the Maven dependency cache.
 COPY backend/ ./
 COPY --from=frontend-build /build/frontend/dist ./src/main/resources/static
-RUN mvn -B -ntp package -DskipTests
+RUN sh -c 'for attempt in 1 2 3; do \
+      mvn -B -ntp \
+        -Dmaven.artifact.threads=2 \
+        -Daether.connector.basic.threads=2 \
+        -Daether.transport.http.retryHandler.count=5 \
+        -Dmaven.wagon.http.retryHandler.count=5 \
+        package -DskipTests && exit 0; \
+      [ "$attempt" -eq 3 ] && exit 1; \
+      echo "Maven package attempt $attempt failed, retrying..." >&2; \
+      sleep $((attempt * 15)); \
+    done'
 
 FROM eclipse-temurin:21-jdk-jammy AS runtime
 ENV TZ=UTC \
